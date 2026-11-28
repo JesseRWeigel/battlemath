@@ -479,12 +479,23 @@ function App() {
   useEffect(() => {
     if (won || practiceMode || gameScreen !== 'playing') return;
     dispatch({ type: TYPES.START_TIMER });
-    setTimeLeft(isBossLevel ? 20 : 30);
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(interval);
   }, [val1, val2, won, isBossLevel, practiceMode, gameScreen]);
+  useEffect(() => {
+    if (won || practiceMode || gameScreen !== 'playing') return;
+    const duration = isBossLevel ? 20 : 30;
+    // Scoring uses elapsed wall time; interval callbacks can be throttled.
+    const updateCountdown = () => {
+      const elapsed = Math.max(0, Date.now() - questionStartTime);
+      setTimeLeft(Math.max(0, duration - Math.floor(elapsed / 1000)));
+    };
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    document.addEventListener('visibilitychange', updateCountdown);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', updateCountdown);
+    };
+  }, [questionStartTime, won, isBossLevel, practiceMode, gameScreen]);
   useEffect(() => {
     if (lastPointsEarned == null) return;
     setShowPoints(true);

@@ -8,7 +8,7 @@ vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
 beforeEach(() => localStorage.clear());
 
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 
 it('renders without crashing', () => {
   render(<App />);
@@ -164,5 +164,31 @@ it('keeps the selected locale for the session when saving fails', () => {
     expect(JSON.parse(localStorage.getItem('state')!).locale).toBe('en');
   } finally {
     setItem.mockRestore();
+  }
+});
+
+it('catches the countdown up after returning to a throttled tab', () => {
+  vi.useFakeTimers();
+  try {
+    const startedAt = new Date(2026, 10, 28, 12).getTime();
+    vi.setSystemTime(startedAt);
+    localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+    render(<App />);
+    fireEvent.click(screen.getByTestId('daily-challenge-button'));
+    expect(screen.getByTestId('timer')).toHaveTextContent('30s');
+
+    // Simulate wall time passing without callbacks while the tab is hidden.
+    vi.setSystemTime(startedAt + 12_500);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByTestId('timer')).toHaveTextContent('18s');
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByTestId('timer')).toHaveTextContent('17s');
+
+    vi.setSystemTime(startedAt + 35_000);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByTestId('timer')).toHaveTextContent('0s');
+    expect(screen.getByLabelText('Enter your answer')).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
   }
 });
