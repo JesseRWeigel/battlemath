@@ -710,7 +710,13 @@ describe('reducer', () => {
       const result = reducer(state, { type: TYPES.CHECK_ANSWER });
 
       expect(result.numOfEnemies).toBe(4);
-      expect(result.attempts).toBe(3);
+      expect(result.attempts).toBe(0);
+      expect(result.missedEquation).toEqual({
+        val1: 3,
+        val2: 4,
+        operator: '+',
+        answer: 7,
+      });
       expect(result.hintLevel).toBe(3);
     });
 
