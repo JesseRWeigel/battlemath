@@ -232,7 +232,6 @@ function App() {
   const [heroAnim, setHeroAnim] = useState<'idle' | 'attack' | 'hurt'>('idle');
   const [newEnemyIndex, setNewEnemyIndex] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 600);
-  const prevHintLevelRef = useRef(0);
   let submitInputRef = useRef<TextInput>(null);
   const variablesToLookFor: [number, number] = [
     previousNumOfEnemies,
@@ -271,18 +270,21 @@ function App() {
     }
   }, [numOfEnemies, previousNumOfEnemies, isStoredState, soundEnabled]);
 
-  // Wrong answer shake
+  // A fast correct answer cancels the previous timer, so clear the
+  // shake explicitly without interrupting a new attack animation.
   useEffect(() => {
-    if (hintLevel > 0 && hintLevel > prevHintLevelRef.current) {
-      setShaking(true);
-      setHeroAnim('hurt');
-      const timer = setTimeout(() => {
-        setShaking(false);
-        setHeroAnim('idle');
-      }, 400);
-      return () => clearTimeout(timer);
+    if (hintLevel === 0) {
+      setShaking(false);
+      setHeroAnim((animation) => (animation === 'hurt' ? 'idle' : animation));
+      return;
     }
-    prevHintLevelRef.current = hintLevel;
+    setShaking(true);
+    setHeroAnim('hurt');
+    const timer = setTimeout(() => {
+      setShaking(false);
+      setHeroAnim((animation) => (animation === 'hurt' ? 'idle' : animation));
+    }, 400);
+    return () => clearTimeout(timer);
   }, [hintLevel]);
 
   // Complete level on victory
