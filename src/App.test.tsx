@@ -237,3 +237,48 @@ it('shows the missed equation and gives the next problem a fresh set of tries', 
     vi.useRealTimers();
   }
 });
+
+it('clears the wrong-answer shake when the player immediately corrects it', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(2026, 10, 28, 12));
+    const [first] = generateDailyProblems();
+    localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+    render(<App />);
+    fireEvent.click(screen.getByTestId('daily-challenge-button'));
+    const input = screen.getByLabelText('Enter your answer');
+    const animations = () => {
+      const values = [];
+      for (
+        let node: HTMLElement | null = input;
+        node;
+        node = node.parentElement
+      ) {
+        values.push(getComputedStyle(node).animationName);
+      }
+      return values.filter(Boolean);
+    };
+    const submit = (value: string) => {
+      fireEvent.change(input, { target: { value } });
+      fireEvent.click(screen.getByTestId('submit'));
+    };
+
+    const idle = animations();
+    submit('-999');
+    expect(animations()).not.toEqual(idle);
+    submit(
+      String(
+        computeAnswer(
+          first.val1,
+          first.operator as '+' | '-' | '*' | '/',
+          first.val2,
+        ),
+      ),
+    );
+    expect(animations()).toEqual(idle);
+    act(() => vi.advanceTimersByTime(500));
+    expect(animations()).toEqual(idle);
+  } finally {
+    vi.useRealTimers();
+  }
+});
