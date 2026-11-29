@@ -186,6 +186,7 @@ function App() {
       bestScore,
       lastPointsEarned,
       hintLevel,
+      missedEquation,
       attempts,
       streak,
       maxStreak,
@@ -1112,10 +1113,13 @@ function App() {
                       </Text>
                     </View>
                   )}
-                  {hintLevel === 3 && (
-                    <View style={[styles.hintBubble, styles.hintBubbleAnswer]}>
+                  {hintLevel === 3 && missedEquation && (
+                    <View
+                      style={[styles.hintBubble, styles.hintBubbleAnswer]}
+                      accessibilityLiveRegion="polite"
+                    >
                       <Text style={styles.hintText}>
-                        {generateHint(val1, val2, operator, 3)}
+                        {`${missedEquation.val1} ${displayOperator(missedEquation.operator)} ${missedEquation.val2} = ${missedEquation.answer}`}
                       </Text>
                     </View>
                   )}

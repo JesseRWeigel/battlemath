@@ -96,6 +96,12 @@ export type AppState = {
   lastPointsEarned: number | null;
   attempts: number;
   hintLevel: number;
+  missedEquation: {
+    val1: number;
+    val2: number;
+    operator: string;
+    answer: number;
+  } | null;
   recentResults: boolean[];
   adaptiveDifficulty: boolean;
   adaptiveMessage: string | null;
@@ -161,6 +167,7 @@ export const initialState: AppState = {
   lastPointsEarned: null,
   attempts: 0,
   hintLevel: 0,
+  missedEquation: null,
   recentResults: [],
   adaptiveDifficulty: true,
   adaptiveMessage: null,
@@ -536,6 +543,7 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
             questionStartTime: Date.now(),
             attempts: 0,
             hintLevel: 0,
+            missedEquation: null,
             recentResults: newRecentResults,
             difficulty: newDifficulty,
             adaptiveMessage,
@@ -578,6 +586,7 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
           questionStartTime: Date.now(),
           attempts: 0,
           hintLevel: 0,
+          missedEquation: null,
           recentResults: newRecentResults,
           difficulty: newDifficulty,
           adaptiveMessage,
@@ -608,8 +617,14 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
           bestScore: state.bestScore,
           lastPointsEarned: 0,
           questionStartTime: Date.now(),
-          attempts: newAttempts,
+          attempts: 0,
           hintLevel: 3,
+          missedEquation: {
+            val1: state.val1,
+            val2: state.val2,
+            operator: state.operator,
+            answer: expected,
+          },
           recentResults: newRecentResults,
           difficulty: newDifficulty,
           adaptiveMessage,
@@ -624,6 +639,7 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
         answer: '',
         attempts: newAttempts,
         hintLevel: newAttempts,
+        missedEquation: null,
         lastPointsEarned: null,
         recentResults: newRecentResults,
         totalAttempts: newTotalAttempts,

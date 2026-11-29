@@ -192,3 +192,48 @@ it('catches the countdown up after returning to a throttled tab', () => {
     vi.useRealTimers();
   }
 });
+
+it('shows the missed equation and gives the next problem a fresh set of tries', () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date(2026, 10, 28, 12));
+    const [first, second] = generateDailyProblems();
+    localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+    render(<App />);
+    fireEvent.click(screen.getByTestId('daily-challenge-button'));
+    const miss = () => {
+      fireEvent.change(screen.getByLabelText('Enter your answer'), {
+        target: { value: '-999' },
+      });
+      fireEvent.click(screen.getByTestId('submit'));
+    };
+    miss();
+    miss();
+    miss();
+    const prettyOperator = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+    const symbol =
+      prettyOperator[first.operator as keyof typeof prettyOperator];
+    const missedAnswer = computeAnswer(
+      first.val1,
+      first.operator as '+' | '-' | '*' | '/',
+      first.val2,
+    );
+    expect(
+      screen.getByText(
+        `${first.val1} ${symbol} ${first.val2} = ${missedAnswer}`,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Heart full')).toHaveLength(3);
+    expect(document.getElementById('val1')).toHaveTextContent(
+      String(second.val1),
+    );
+
+    miss();
+    expect(screen.getAllByLabelText('Heart full')).toHaveLength(2);
+    expect(document.getElementById('val1')).toHaveTextContent(
+      String(second.val1),
+    );
+  } finally {
+    vi.useRealTimers();
+  }
+});
