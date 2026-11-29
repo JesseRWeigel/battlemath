@@ -282,3 +282,21 @@ it('clears the wrong-answer shake when the player immediately corrects it', () =
     vi.useRealTimers();
   }
 });
+
+it('keeps sound and contrast preferences after refreshing', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  const { unmount } = render(<App />);
+  fireEvent.click(screen.getByTestId('daily-challenge-button'));
+  fireEvent.click(screen.getByLabelText('Show settings'));
+  fireEvent.click(screen.getByLabelText('Mute sound effects'));
+  fireEvent.click(screen.getByLabelText('Enable high contrast mode'));
+  unmount();
+
+  render(<App />);
+  fireEvent.click(screen.getByTestId('daily-challenge-button'));
+  fireEvent.click(screen.getByLabelText('Show settings'));
+  expect(screen.getByLabelText('Unmute sound effects')).toBeInTheDocument();
+  expect(
+    screen.getByLabelText('Disable high contrast mode'),
+  ).toBeInTheDocument();
+});

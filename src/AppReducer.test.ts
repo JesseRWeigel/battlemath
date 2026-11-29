@@ -1595,3 +1595,12 @@ describe('Boss battles', () => {
     vi.restoreAllMocks();
   });
 });
+
+it('keeps sound and contrast preferences when restarting a battle', () => {
+  const restarted = reducer(
+    { ...initialState, soundEnabled: false, highContrast: true },
+    { type: TYPES.RESTART },
+  );
+  expect(restarted.soundEnabled).toBe(false);
+  expect(restarted.highContrast).toBe(true);
+});

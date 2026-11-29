@@ -443,6 +443,8 @@ function App() {
       practiceLevelProgress,
       bestScore,
       locale,
+      soundEnabled,
+      highContrast,
     });
   }, [
     canPersistState,
@@ -463,6 +465,8 @@ function App() {
     practiceLevelProgress,
     bestScore,
     locale,
+    soundEnabled,
+    highContrast,
   ]);
   const submitMsgText = isErrorMessage
     ? highContrast
