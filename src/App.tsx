@@ -1212,10 +1212,7 @@ function App() {
                               type: TYPES.SET_ANSWER,
                               payload: String(choice),
                             });
-                            setTimeout(
-                              () => dispatch({ type: TYPES.CHECK_ANSWER }),
-                              100,
-                            );
+                            dispatch({ type: TYPES.CHECK_ANSWER });
                           }}
                           accessibilityLabel={`Answer ${choice}`}
                           accessibilityRole="button"

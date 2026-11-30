@@ -301,6 +301,43 @@ it('keeps sound and contrast preferences after refreshing', () => {
   ).toBeInTheDocument();
 });
 
+it('checks each daily multiple-choice answer immediately', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+    const problems = generateDailyProblems();
+    render(<App />);
+    fireEvent.click(screen.getByTestId('daily-challenge-button'));
+    fireEvent.click(screen.getByLabelText('Show settings'));
+    fireEvent.click(screen.getByText('Choose', { exact: true }));
+
+    for (const { val1, operator, val2 } of problems.slice(0, 2)) {
+      const correct = computeAnswer(
+        val1,
+        operator as '+' | '-' | '*' | '/',
+        val2,
+      );
+      fireEvent.click(
+        screen.getByRole('button', { name: `Answer ${correct}` }),
+      );
+    }
+
+    const next = problems[2];
+    const expected = {
+      val1: next.val1,
+      val2: next.val2,
+      operator: next.operator,
+      numOfEnemies: 8,
+      answer: '',
+    };
+    expect(JSON.parse(localStorage.getItem('state')!)).toMatchObject(expected);
+    act(() => vi.advanceTimersByTime(150));
+    expect(JSON.parse(localStorage.getItem('state')!)).toMatchObject(expected);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('lets a mobile player enter a decimal after selecting Decimal mode', () => {
   const viewport = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(390);
   try {
