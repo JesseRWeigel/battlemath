@@ -59,6 +59,9 @@ const MODE_TYPES = {
   negative: 'negative',
 } as const;
 
+// Keep accepting the legacy plural spelling in saved state.
+type NumberMode = (typeof MODE_TYPES)[keyof typeof MODE_TYPES] | 'decimals';
+
 export type ActionType =
   | { type: typeof TYPES.SET_LOCALE; payload: Locale }
   | {
@@ -86,7 +89,7 @@ export type AppState = {
   operator: (typeof OPERATORS)[keyof typeof OPERATORS];
   mode: keyof typeof OPERATORS;
   difficulty: keyof typeof DIFFICULTIES;
-  modeType: keyof typeof MODE_TYPES;
+  modeType: NumberMode;
   isStoredState: boolean;
   soundEnabled: boolean;
   highContrast: boolean;
@@ -722,7 +725,7 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
     }
 
     case TYPES.SET_MODE_TYPES: {
-      const modeType = action.payload as keyof typeof MODE_TYPES;
+      const modeType = action.payload as NumberMode;
 
       let val = randomNumber(this, this, modeType);
       return {

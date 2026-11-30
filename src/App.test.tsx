@@ -300,3 +300,25 @@ it('keeps sound and contrast preferences after refreshing', () => {
     screen.getByLabelText('Disable high contrast mode'),
   ).toBeInTheDocument();
 });
+
+it('lets a mobile player enter a decimal after selecting Decimal mode', () => {
+  const viewport = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(390);
+  try {
+    localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+    render(<App />);
+    fireEvent.click(screen.getByTestId('free-play-button'));
+    expect(screen.queryByLabelText('Decimal point')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Show settings'));
+    fireEvent.click(screen.getByText('Decimal', { exact: true }));
+
+    fireEvent.click(screen.getByRole('button', { name: '1', exact: true }));
+    const decimal = screen.getByRole('button', { name: 'Decimal point' });
+    fireEvent.click(decimal);
+    fireEvent.click(decimal);
+    fireEvent.click(screen.getByRole('button', { name: '5', exact: true }));
+    expect(screen.getByLabelText('Current answer')).toHaveTextContent('1.5');
+  } finally {
+    viewport.mockRestore();
+  }
+});
