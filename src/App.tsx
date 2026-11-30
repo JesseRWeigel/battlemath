@@ -1231,7 +1231,9 @@ function App() {
                         onChange={handleAnswerChange}
                         onSubmit={handleSubmit}
                         showMinus={modeType === 'negative'}
-                        showDecimal={modeType === 'decimals'}
+                        showDecimal={
+                          modeType === 'decimal' || modeType === 'decimals'
+                        }
                         buttonColor={activeTheme.buttonColor}
                         compact
                       />
