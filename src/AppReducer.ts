@@ -703,6 +703,8 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
     case TYPES.SET_MODE:
     case TYPES.SET_DIFFICULTY:
     case TYPES.SET_MODE_TYPES: {
+      // A daily score must use the scheduled set of equations.
+      if (state.isDailyChallenge) return state;
       const mode =
         action.type === TYPES.SET_MODE
           ? (action.payload as AppState['mode'])

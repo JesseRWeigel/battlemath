@@ -387,3 +387,35 @@ it('offers the correct choice immediately after changing Free Play difficulty', 
   expect(screen.getAllByRole('button', { name: /^Answer / })).toHaveLength(4);
   expect(screen.getAllByTestId('enemies')).toHaveLength(2);
 });
+
+it('keeps daily challenge equations fixed while allowing answer preferences', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  const { container } = render(<App />);
+  fireEvent.click(screen.getByTestId('daily-challenge-button'));
+  const readEquation = () =>
+    ['val1', 'operator', 'val2'].map(
+      (id) => container.querySelector(`#${id}`)?.textContent,
+    );
+  const original = readEquation();
+  fireEvent.click(screen.getByLabelText('Show settings'));
+
+  const otherOperation = screen.queryByRole('radio', {
+    name: original[1] === '+' ? '−' : '+',
+  });
+  if (otherOperation) fireEvent.click(otherOperation);
+  expect(readEquation()).toEqual(original);
+
+  expect(
+    screen.queryByRole('radiogroup', { name: 'Select math operation' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('radiogroup', { name: 'Select difficulty level' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('radiogroup', { name: 'Select number mode' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText('Choose', { exact: true }));
+
+  expect(readEquation()).toEqual(original);
+  expect(screen.getAllByRole('button', { name: /^Answer / })).toHaveLength(4);
+});

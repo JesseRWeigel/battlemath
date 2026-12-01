@@ -1604,3 +1604,20 @@ it('keeps sound and contrast preferences when restarting a battle', () => {
   expect(restarted.soundEnabled).toBe(false);
   expect(restarted.highContrast).toBe(true);
 });
+
+describe('daily challenge settings', () => {
+  it.each([
+    { type: TYPES.SET_MODE, payload: 'division' },
+    { type: TYPES.SET_DIFFICULTY, payload: 'hard' },
+    { type: TYPES.SET_MODE_TYPES, payload: 'decimal' },
+  ] as const)(
+    'ignores $type so scheduled equations cannot change',
+    (action) => {
+      const state = makeState({
+        isDailyChallenge: true,
+        gameScreen: 'playing',
+      });
+      expect(reducer(state, action)).toBe(state);
+    },
+  );
+});
