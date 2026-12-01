@@ -359,3 +359,31 @@ it('lets a mobile player enter a decimal after selecting Decimal mode', () => {
     viewport.mockRestore();
   }
 });
+
+it('offers the correct choice immediately after changing Free Play difficulty', () => {
+  localStorage.setItem(
+    'state',
+    JSON.stringify({
+      hasSeenTutorial: true,
+      mode: 'addition',
+      difficulty: 'easy',
+      modeType: 'wholeNumber',
+    }),
+  );
+  const { container } = render(<App />);
+  fireEvent.click(screen.getByTestId('free-play-button'));
+  fireEvent.click(screen.getByLabelText('Show settings'));
+  fireEvent.click(screen.getByText('Choose', { exact: true }));
+  expect(screen.getAllByRole('button', { name: /^Answer / })).toHaveLength(4);
+
+  fireEvent.click(screen.getByText('Hard', { exact: true }));
+  const left = Number(container.querySelector('#val1')?.textContent);
+  const right = Number(container.querySelector('#val2')?.textContent);
+  expect(left).toBeGreaterThanOrEqual(100);
+  expect(right).toBeGreaterThanOrEqual(100);
+  fireEvent.click(
+    screen.getByRole('button', { name: `Answer ${left + right}` }),
+  );
+  expect(screen.getAllByRole('button', { name: /^Answer / })).toHaveLength(4);
+  expect(screen.getAllByTestId('enemies')).toHaveLength(2);
+});

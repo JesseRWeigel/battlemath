@@ -700,39 +700,36 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
       };
     }
 
-    case TYPES.SET_MODE: {
-      const mode = action.payload as keyof typeof OPERATORS;
-      let val = randomNumber(this, mode);
+    case TYPES.SET_MODE:
+    case TYPES.SET_DIFFICULTY:
+    case TYPES.SET_MODE_TYPES: {
+      const mode =
+        action.type === TYPES.SET_MODE
+          ? (action.payload as AppState['mode'])
+          : state.mode;
+      const difficulty =
+        action.type === TYPES.SET_DIFFICULTY
+          ? (action.payload as AppState['difficulty'])
+          : state.difficulty;
+      const modeType =
+        action.type === TYPES.SET_MODE_TYPES
+          ? (action.payload as NumberMode)
+          : state.modeType;
+      const [val1, val2] = randomNumber(difficulty, mode, modeType);
+      const operator = OPERATORS[mode];
+
       return {
         ...state,
         mode,
-        val1: val[0],
-        val2: val[1],
-        operator: OPERATORS[mode],
-      };
-    }
-
-    case TYPES.SET_DIFFICULTY: {
-      const difficulty = action.payload as keyof typeof DIFFICULTIES;
-
-      let val = randomNumber(difficulty);
-      return {
-        ...state,
         difficulty,
-        val1: val[0],
-        val2: val[1],
-      };
-    }
-
-    case TYPES.SET_MODE_TYPES: {
-      const modeType = action.payload as NumberMode;
-
-      let val = randomNumber(this, this, modeType);
-      return {
-        ...state,
         modeType,
-        val1: val[0],
-        val2: val[1],
+        val1,
+        val2,
+        operator,
+        choices:
+          state.answerMode === 'choose'
+            ? generateChoices(computeAnswer(val1, operator, val2))
+            : [],
       };
     }
 
