@@ -758,27 +758,31 @@ function App() {
           {gameScreen !== 'levelSelect' && showSettings && (
             <View style={[styles.cardPanel, styles.settingsPanel]}>
               <View style={styles.pickerContainer}>
-                <SegmentedButtonGroup
-                  options={OPERATIONS}
-                  selectedValue={mode}
-                  onSelect={handleModePicker}
-                  accessibilityLabel="Select math operation"
-                  testID="operation-selector"
-                />
-                <SegmentedButtonGroup
-                  options={DIFFICULTIES}
-                  selectedValue={difficulty}
-                  onSelect={handleDifficultyPicker}
-                  accessibilityLabel="Select difficulty level"
-                  testID="difficulty-selector"
-                />
-                <SegmentedButtonGroup
-                  options={MODE_TYPES}
-                  selectedValue={modeType}
-                  onSelect={handleModeType}
-                  accessibilityLabel="Select number mode"
-                  testID="modeType-selector"
-                />
+                {!isDailyChallenge && (
+                  <>
+                    <SegmentedButtonGroup
+                      options={OPERATIONS}
+                      selectedValue={mode}
+                      onSelect={handleModePicker}
+                      accessibilityLabel="Select math operation"
+                      testID="operation-selector"
+                    />
+                    <SegmentedButtonGroup
+                      options={DIFFICULTIES}
+                      selectedValue={difficulty}
+                      onSelect={handleDifficultyPicker}
+                      accessibilityLabel="Select difficulty level"
+                      testID="difficulty-selector"
+                    />
+                    <SegmentedButtonGroup
+                      options={MODE_TYPES}
+                      selectedValue={modeType}
+                      onSelect={handleModeType}
+                      accessibilityLabel="Select number mode"
+                      testID="modeType-selector"
+                    />
+                  </>
+                )}
                 <SegmentedButtonGroup
                   options={[
                     { label: t.typeMode, value: 'type' },
