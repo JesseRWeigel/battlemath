@@ -1,8 +1,5 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from 'react-native';
-
-const FADE_DURATION = 500; // ms
-const FADE_STEPS = 20;
 
 export interface BackgroundSoundProps {
   url: string;
@@ -12,147 +9,74 @@ const BackgroundSound = ({ url }: BackgroundSoundProps) => {
   const [isReady, setReady] = useState(false);
   const [isPlaying, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const prevUrlRef = useRef<string>(url);
-  const userWantsPlayRef = useRef(false);
+  const wantsPlayRef = useRef(true);
+  const playRequestRef = useRef(0);
 
-  const fadeOut = useCallback((audio: HTMLAudioElement): Promise<void> => {
-    return new Promise((resolve) => {
-      const startVolume = audio.volume;
-      const step = startVolume / FADE_STEPS;
-      const interval = FADE_DURATION / FADE_STEPS;
-      const timer = setInterval(() => {
-        const next = audio.volume - step;
-        if (next <= 0) {
-          audio.volume = 0;
-          audio.pause();
-          clearInterval(timer);
-          resolve();
-        } else {
-          audio.volume = next;
-        }
-      }, interval);
-    });
+  const play = useCallback(async (audio: HTMLAudioElement) => {
+    const request = ++playRequestRef.current;
+    try {
+      await audio.play();
+      if (audioRef.current !== audio || !wantsPlayRef.current) {
+        audio.pause();
+      }
+    } catch {
+      // A current request may be blocked by the browser. Keep the control
+      // ready for a manual retry, but ignore failures from retired tracks.
+      if (audioRef.current === audio && request === playRequestRef.current) {
+        wantsPlayRef.current = false;
+        setPlaying(false);
+      }
+    }
   }, []);
 
-  const fadeIn = useCallback((audio: HTMLAudioElement): void => {
-    audio.volume = 0;
-    const step = 1 / FADE_STEPS;
-    const interval = FADE_DURATION / FADE_STEPS;
-    const timer = setInterval(() => {
-      const next = audio.volume + step;
-      if (next >= 1) {
-        audio.volume = 1;
-        clearInterval(timer);
-      } else {
-        audio.volume = next;
-      }
-    }, interval);
-  }, []);
-
-  // Handle URL changes — crossfade to new track
-  useEffect(() => {
-    if (url === prevUrlRef.current) return;
-    prevUrlRef.current = url;
-
-    const oldAudio = audioRef.current;
-    const wasPlaying = userWantsPlayRef.current;
-
-    // Create new audio element
-    const newAudio = new Audio(url);
-    newAudio.loop = true;
-    audioRef.current = newAudio;
-
-    const switchTrack = async () => {
-      if (oldAudio && wasPlaying) {
-        await fadeOut(oldAudio);
-      } else if (oldAudio) {
-        oldAudio.pause();
-      }
-
-      setReady(false);
-
-      newAudio.addEventListener(
-        'canplaythrough',
-        async () => {
-          setReady(true);
-          if (wasPlaying) {
-            try {
-              await newAudio.play();
-              fadeIn(newAudio);
-              setPlaying(true);
-            } catch {
-              // Browser blocked autoplay
-            }
-          }
-        },
-        { once: true },
-      );
-
-      newAudio.load();
-    };
-
-    switchTrack();
-
-    return () => {
-      // Cleanup if component unmounts during transition
-    };
-  }, [url, fadeOut, fadeIn]);
-
-  // Initial setup — create audio element on mount
   useEffect(() => {
     const audio = new Audio(url);
     audio.loop = true;
     audioRef.current = audio;
+    setReady(false);
 
-    audio.addEventListener(
-      'canplaythrough',
-      async () => {
-        setReady(true);
-        try {
-          await audio.play();
-          setPlaying(true);
-          userWantsPlayRef.current = true;
-        } catch {
-          // Browser blocked autoplay
-        }
-      },
-      { once: true },
-    );
+    const onReady = () => {
+      if (audioRef.current !== audio) return;
 
+      setReady(true);
+      if (wantsPlayRef.current) {
+        setPlaying(true);
+        void play(audio);
+      }
+    };
+    audio.addEventListener('canplaythrough', onReady, { once: true });
     audio.load();
 
+    // Release the old track before creating another. A delayed media event
+    // must never start an operation's music after the player has left it.
     return () => {
+      audioRef.current = null;
+      audio.removeEventListener('canplaythrough', onReady);
       audio.pause();
-      audio.src = '';
+      audio.removeAttribute('src');
+      audio.load();
     };
-    // Only run on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [url, play]);
 
-  const handleTogglePress = async () => {
+  const handleTogglePress = () => {
     const audio = audioRef.current;
     if (!audio) return;
 
     if (isPlaying) {
+      wantsPlayRef.current = false;
+      ++playRequestRef.current;
       audio.pause();
       setPlaying(false);
-      userWantsPlayRef.current = false;
-      return;
-    }
-
-    try {
-      await audio.play();
-      audio.volume = 1;
+    } else {
+      wantsPlayRef.current = true;
       setPlaying(true);
-      userWantsPlayRef.current = true;
-    } catch {
-      // Browser blocked playback
+      if (isReady) void play(audio);
     }
   };
 
   return (
     <>
-      {isReady && (
+      {(isReady || isPlaying) && (
         <Button
           onPress={handleTogglePress}
           title={isPlaying ? '\uD83D\uDD0A' : '\uD83D\uDD07'}
