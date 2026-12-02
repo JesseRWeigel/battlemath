@@ -10,6 +10,10 @@ export const es: Translations = {
   // UI
   title: 'Batalla Matem\u00e1tica',
   submit: 'Enviar',
+  submitAnswer: 'Enviar respuesta',
+  backspace: 'Borrar último carácter',
+  minusSign: 'Signo menos',
+  decimalPoint: 'Punto decimal',
   playAgain: 'Jugar de Nuevo',
   victory: '\u00a1Victoria!',
   score: 'Puntos',

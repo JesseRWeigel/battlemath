@@ -10,6 +10,10 @@ export const fr: Translations = {
   // UI
   title: 'Bataille Math',
   submit: 'Valider',
+  submitAnswer: 'Valider la réponse',
+  backspace: 'Effacer le dernier caractère',
+  minusSign: 'Signe moins',
+  decimalPoint: 'Point décimal',
   playAgain: 'Rejouer',
   victory: 'Victoire !',
   score: 'Score',
