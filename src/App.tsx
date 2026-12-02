@@ -1231,6 +1231,7 @@ function App() {
                         value={answer}
                         onChange={handleAnswerChange}
                         onSubmit={handleSubmit}
+                        labels={t}
                         showMinus={modeType === 'negative'}
                         showDecimal={
                           modeType === 'decimal' || modeType === 'decimals'
@@ -1249,7 +1250,7 @@ function App() {
                         ]}
                         testID="submit"
                         onPress={handleSubmit}
-                        accessibilityLabel="Submit answer"
+                        accessibilityLabel={t.submitAnswer}
                         accessibilityRole="button"
                       >
                         <Text

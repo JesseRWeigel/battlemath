@@ -8,7 +8,7 @@ vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
 beforeEach(() => localStorage.clear());
 
-import { act, render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
 
 it('renders without crashing', () => {
   render(<App />);
@@ -358,6 +358,87 @@ it('lets a mobile player enter a decimal after selecting Decimal mode', () => {
   } finally {
     viewport.mockRestore();
   }
+});
+
+it.each([
+  [
+    'ES',
+    'Decimal',
+    'Negativo',
+    'Punto decimal',
+    'Borrar último carácter',
+    'Signo menos',
+    'Enviar respuesta',
+    'Enviar',
+  ],
+  [
+    'FR',
+    'Décimal',
+    'Négatif',
+    'Point décimal',
+    'Effacer le dernier caractère',
+    'Signe moins',
+    'Valider la réponse',
+    'Valider',
+  ],
+])(
+  'localizes the mobile keypad after selecting %s without changing number entry',
+  (
+    locale,
+    decimalMode,
+    negativeMode,
+    decimal,
+    backspace,
+    minus,
+    submit,
+    submitText,
+  ) => {
+    const viewport = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(390);
+    try {
+      localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+      render(<App />);
+      fireEvent.click(screen.getByTestId('free-play-button'));
+      fireEvent.click(screen.getByLabelText('Show settings'));
+      fireEvent.click(screen.getByText(locale, { exact: true }));
+
+      const pad = within(screen.getByTestId('number-pad'));
+      expect(pad.getByRole('button', { name: submit })).toBeInTheDocument();
+      fireEvent.click(screen.getByText(decimalMode, { exact: true }));
+      expect(pad.getByRole('button', { name: submit })).toHaveTextContent(
+        submitText,
+      );
+      fireEvent.click(pad.getByRole('button', { name: '1', exact: true }));
+      fireEvent.click(pad.getByRole('button', { name: decimal }));
+      fireEvent.click(pad.getByRole('button', { name: decimal }));
+      fireEvent.click(pad.getByRole('button', { name: '5', exact: true }));
+      expect(screen.getByLabelText('Current answer')).toHaveTextContent('1.5');
+      fireEvent.click(pad.getByRole('button', { name: backspace }));
+      expect(screen.getByLabelText('Current answer')).toHaveTextContent(
+        /^1\.$/,
+      );
+
+      fireEvent.click(screen.getByText(negativeMode, { exact: true }));
+      const answer = screen.getByLabelText('Current answer');
+      const toggleSign = pad.getByRole('button', { name: minus });
+      fireEvent.click(toggleSign);
+      expect(answer).toHaveTextContent(/^-1\.$/);
+      fireEvent.click(toggleSign);
+      expect(answer).toHaveTextContent(/^1\.$/);
+    } finally {
+      viewport.mockRestore();
+    }
+  },
+);
+
+it('uses the same translated submit name on desktop', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  render(<App />);
+  fireEvent.click(screen.getByTestId('free-play-button'));
+  fireEvent.click(screen.getByLabelText('Show settings'));
+  fireEvent.click(screen.getByText('ES', { exact: true }));
+  expect(
+    screen.getByRole('button', { name: 'Enviar respuesta' }),
+  ).toHaveTextContent('Enviar');
 });
 
 it('offers the correct choice immediately after changing Free Play difficulty', () => {

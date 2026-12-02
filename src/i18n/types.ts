@@ -8,6 +8,10 @@ export interface Translations {
   // UI
   title: string;
   submit: string;
+  submitAnswer: string;
+  backspace: string;
+  minusSign: string;
+  decimalPoint: string;
   playAgain: string;
   victory: string;
   score: string;

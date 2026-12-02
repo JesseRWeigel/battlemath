@@ -1,10 +1,15 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import type { Translations } from '../i18n';
 
 interface NumberPadProps {
   value: string;
   onChange: (value: string) => void;
   onSubmit: () => void;
+  labels: Pick<
+    Translations,
+    'submit' | 'submitAnswer' | 'backspace' | 'minusSign' | 'decimalPoint'
+  >;
   showMinus?: boolean;
   showDecimal?: boolean;
   buttonColor?: string;
@@ -15,6 +20,7 @@ function NumberPad({
   value,
   onChange,
   onSubmit,
+  labels,
   showMinus = false,
   showDecimal = false,
   buttonColor = 'rgba(255, 201, 20, 1)',
@@ -154,7 +160,7 @@ function NumberPad({
                 style={btnStyle}
                 onPress={handleMinus}
                 activeOpacity={0.7}
-                accessibilityLabel="Minus sign"
+                accessibilityLabel={labels.minusSign}
                 accessibilityRole="button"
               >
                 <Text style={txtStyle}>{'\u2212'}</Text>
@@ -165,7 +171,7 @@ function NumberPad({
                 style={btnStyle}
                 onPress={handleDecimal}
                 activeOpacity={0.7}
-                accessibilityLabel="Decimal point"
+                accessibilityLabel={labels.decimalPoint}
                 accessibilityRole="button"
               >
                 <Text style={txtStyle}>.</Text>
@@ -184,7 +190,7 @@ function NumberPad({
               style={btnStyle}
               onPress={handleBackspace}
               activeOpacity={0.7}
-              accessibilityLabel="Backspace"
+              accessibilityLabel={labels.backspace}
               accessibilityRole="button"
             >
               <Text style={txtStyle}>{'\u2190'}</Text>
@@ -199,10 +205,12 @@ function NumberPad({
               ]}
               onPress={onSubmit}
               activeOpacity={0.7}
-              accessibilityLabel="Submit answer"
+              accessibilityLabel={labels.submitAnswer}
               accessibilityRole="button"
             >
-              <Text style={padStyles.submitText}>{'\u2713'} Submit</Text>
+              <Text style={padStyles.submitText}>
+                {'\u2713'} {labels.submit}
+              </Text>
             </TouchableOpacity>
           </View>
         </>
@@ -212,7 +220,7 @@ function NumberPad({
             style={btnStyle}
             onPress={handleBackspace}
             activeOpacity={0.7}
-            accessibilityLabel="Backspace"
+            accessibilityLabel={labels.backspace}
             accessibilityRole="button"
           >
             <Text style={txtStyle}>{'\u2190'}</Text>
@@ -230,7 +238,7 @@ function NumberPad({
             style={[...btnStyle, { backgroundColor: buttonColor }]}
             onPress={onSubmit}
             activeOpacity={0.7}
-            accessibilityLabel="Submit answer"
+            accessibilityLabel={labels.submitAnswer}
             accessibilityRole="button"
           >
             <Text style={txtStyle}>{'\u2713'}</Text>
