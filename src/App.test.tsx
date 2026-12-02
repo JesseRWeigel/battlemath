@@ -99,6 +99,50 @@ it('records a challenge against the date it started across midnight', () => {
   }
 });
 
+it.each(['midnight timer', 'returning to the tab'])(
+  'unlocks the next daily challenge after %s without reloading',
+  (refresh) => {
+    vi.useFakeTimers();
+    try {
+      const beforeMidnight = new Date(2026, 10, 24, 23, 59, 59);
+      vi.setSystemTime(beforeMidnight);
+      localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+      localStorage.setItem(
+        'dailyChallengeHistory',
+        JSON.stringify({
+          '2026-11-24': { score: 70, accuracy: 100, completed: true },
+        }),
+      );
+      render(<App />);
+
+      expect(screen.getByText(/Completed/)).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('daily-challenge-button'),
+      ).not.toBeInTheDocument();
+
+      if (refresh === 'midnight timer') {
+        act(() => vi.advanceTimersByTime(1000));
+      } else {
+        vi.setSystemTime(new Date(2026, 10, 25, 10));
+        fireEvent(document, new Event('visibilitychange'));
+      }
+
+      expect(screen.getByText(/1 day streak/)).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('daily-challenge-button'));
+      const [first] = generateDailyProblems(new Date(2026, 10, 25));
+      expect(document.getElementById('val1')).toHaveTextContent(
+        String(first.val1),
+      );
+      expect(document.getElementById('val2')).toHaveTextContent(
+        String(first.val2),
+      );
+      expect(getDailyHistory()['2026-11-24']).toMatchObject({ score: 70 });
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
+
 it('opens without overwriting unreadable saved game state', () => {
   localStorage.setItem('state', '{"truncated":');
 

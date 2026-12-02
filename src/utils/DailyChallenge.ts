@@ -91,14 +91,16 @@ export function saveDailyResult(
   writeStoredRecord(key, { ...history, [result.date]: result });
 }
 
-export function getDailyStreak(practiceMode = false): number {
+export function getDailyStreak(
+  practiceMode = false,
+  today = new Date(),
+): number {
   const history = getDailyHistory(practiceMode);
   let streak = 0;
-  const today = new Date();
   for (let i = 0; i < 365; i++) {
     const d = new Date(today);
     d.setDate(d.getDate() - i);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const key = getTodayKey(d);
     if (history[key]?.completed) {
       streak++;
     } else if (i > 0) {
