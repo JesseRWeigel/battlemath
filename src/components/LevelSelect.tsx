@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Level, LevelProgress, LEVELS, isLevelUnlocked } from '../levels';
 import { Translations } from '../i18n';
@@ -74,13 +74,38 @@ function DailyChallengeCard({
   onPlay: () => void;
   practiceMode: boolean;
 }) {
-  const todayKey = getTodayKey();
+  const [today, setToday] = useState(() => new Date());
+  useEffect(() => {
+    let timer: number;
+    const refresh = () => {
+      const now = new Date();
+      const midnight = new Date(now);
+      // Advance the local date, not a fixed 24 hours (DST can change the day).
+      midnight.setHours(24, 0, 0, 0);
+      setToday(now);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refresh, midnight.getTime() - now.getTime());
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    refresh();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+
   const history = getDailyHistory(practiceMode);
-  const todayResult = history[todayKey];
-  const streak = getDailyStreak(practiceMode);
+  const todayResult = history[getTodayKey(today)];
+  const streak = getDailyStreak(practiceMode, today);
   const completedToday = todayResult?.completed ?? false;
 
-  const today = new Date();
   const dateStr = today.toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'short',
