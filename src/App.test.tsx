@@ -464,10 +464,11 @@ it.each([
       fireEvent.click(screen.getByText(negativeMode, { exact: true }));
       const answer = screen.getByLabelText('Current answer');
       const toggleSign = pad.getByRole('button', { name: minus });
+      fireEvent.click(pad.getByRole('button', { name: '1', exact: true }));
       fireEvent.click(toggleSign);
-      expect(answer).toHaveTextContent(/^-1\.$/);
+      expect(answer).toHaveTextContent(/^-1$/);
       fireEvent.click(toggleSign);
-      expect(answer).toHaveTextContent(/^1\.$/);
+      expect(answer).toHaveTextContent(/^1$/);
     } finally {
       viewport.mockRestore();
     }
@@ -544,3 +545,38 @@ it('keeps daily challenge equations fixed while allowing answer preferences', ()
   expect(readEquation()).toEqual(original);
   expect(screen.getAllByRole('button', { name: /^Answer / })).toHaveLength(4);
 });
+
+it.each(['Hard', '−', 'Decimal'])(
+  'starts the replacement Free Play question cleanly when switching to %s',
+  (setting) => {
+    localStorage.setItem(
+      'state',
+      JSON.stringify({
+        hasSeenTutorial: true,
+        mode: 'addition',
+        difficulty: 'easy',
+        modeType: 'wholeNumber',
+      }),
+    );
+    render(<App />);
+    fireEvent.click(screen.getByTestId('free-play-button'));
+    const input = screen.getByLabelText('Enter your answer');
+    const miss = () => {
+      fireEvent.change(input, { target: { value: '-99999' } });
+      fireEvent.click(screen.getByTestId('submit'));
+    };
+    miss();
+    miss();
+    expect(screen.getAllByLabelText('Heart full')).toHaveLength(1);
+    fireEvent.change(input, { target: { value: '123' } });
+    fireEvent.click(screen.getByLabelText('Show settings'));
+    fireEvent.click(screen.getByRole('radio', { name: setting }));
+
+    expect(input).toHaveValue('');
+    expect(screen.getAllByLabelText('Heart full')).toHaveLength(3);
+    const enemiesBefore = screen.getAllByTestId('enemies').length;
+    miss();
+    expect(screen.getAllByLabelText('Heart full')).toHaveLength(2);
+    expect(screen.getAllByTestId('enemies')).toHaveLength(enemiesBefore);
+  },
+);

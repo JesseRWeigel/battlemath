@@ -728,6 +728,11 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
         val1,
         val2,
         operator,
+        // The old draft and its hints belong to the previous equation.
+        answer: '',
+        attempts: 0,
+        hintLevel: 0,
+        missedEquation: null,
         choices:
           state.answerMode === 'choose'
             ? generateChoices(computeAnswer(val1, operator, val2))
