@@ -580,3 +580,49 @@ it.each(['Hard', '−', 'Decimal'])(
     expect(screen.getAllByTestId('enemies')).toHaveLength(enemiesBefore);
   },
 );
+
+it.each([
+  [1200, ''],
+  [390, ''],
+  [1200, '-'],
+  [390, '-'],
+  [1200, '.'],
+  [390, '.'],
+  [1200, '-.'],
+])('does not score an incomplete typed answer at %ipx (%s)', (width, draft) => {
+  const viewport = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(width);
+  try {
+    localStorage.setItem(
+      'state',
+      JSON.stringify({
+        hasSeenTutorial: true,
+        modeType: draft === '-' ? 'negative' : 'decimal',
+      }),
+    );
+    render(<App />);
+    fireEvent.click(screen.getByTestId('free-play-button'));
+    const savedEquation = localStorage.getItem('state');
+    if (width >= 600) {
+      fireEvent.change(screen.getByLabelText('Enter your answer'), {
+        target: { value: draft },
+      });
+    } else if (draft) {
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: draft === '-' ? 'Minus sign' : 'Decimal point',
+        }),
+      );
+    }
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }));
+    }
+    const gameState = JSON.parse(localStorage.getItem('state')!);
+    const previousState = JSON.parse(savedEquation!);
+    expect(gameState.numOfEnemies).toBe(previousState.numOfEnemies);
+    expect(gameState.val1).toBe(previousState.val1);
+    expect(gameState.val2).toBe(previousState.val2);
+    expect(gameState.answer).toBe(draft);
+  } finally {
+    viewport.mockRestore();
+  }
+});

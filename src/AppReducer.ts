@@ -448,13 +448,9 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
     }
 
     case TYPES.CHECK_ANSWER: {
-      let answer;
-
-      if (state.modeType) {
-        if (state.modeType.includes('decimal'))
-          answer = parseFloat(state?.answer ?? '');
-        else answer = parseFloat(state?.answer ?? '');
-      }
+      const answer = parseFloat(state.answer ?? '');
+      // Drafts such as "-", ".", and an empty field aren't attempts.
+      if (!Number.isFinite(answer)) return state;
 
       const expected = computeAnswer(state.val1, state.operator, state.val2);
 
