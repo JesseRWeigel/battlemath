@@ -626,3 +626,35 @@ it.each([
     viewport.mockRestore();
   }
 });
+
+it.each(['decimal', 'decimals'])(
+  'keeps a rounded-to-zero %s division question playable',
+  (modeType) => {
+    localStorage.setItem(
+      'state',
+      JSON.stringify({
+        hasSeenTutorial: true,
+        mode: 'division',
+        operator: '/',
+        modeType,
+      }),
+    );
+    render(<App />);
+    const random = vi
+      .spyOn(Math, 'random')
+      .mockReturnValueOnce(0.5)
+      .mockReturnValueOnce(0.0001);
+    try {
+      fireEvent.click(screen.getByTestId('free-play-button'));
+    } finally {
+      random.mockRestore();
+    }
+    expect(document.getElementById('val1')).toHaveTextContent(/^4$/);
+    expect(document.getElementById('val2')).toHaveTextContent(/^0\.01$/);
+    fireEvent.click(screen.getByLabelText('Show settings'));
+    fireEvent.click(screen.getByText('Choose', { exact: true }));
+    const enemies = screen.getAllByTestId('enemies').length;
+    fireEvent.click(screen.getByRole('button', { name: 'Answer 400' }));
+    expect(screen.getAllByTestId('enemies')).toHaveLength(enemies - 1);
+  },
+);

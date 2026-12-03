@@ -332,6 +332,9 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
       }
     }
     val2 = randomNumberGenerator(x, y, modeType);
+    // A small decimal draw can round to zero, which is not a valid divisor.
+    if (mode === 'division' && modeType.includes('decimal') && val2 === 0)
+      val2 = 0.01;
 
     while (
       val1 % val2 !== 0 &&
