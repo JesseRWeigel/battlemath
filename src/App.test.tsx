@@ -237,6 +237,46 @@ it('catches the countdown up after returning to a throttled tab', () => {
   }
 });
 
+it('dismisses the streak milestone on time after another quick answer', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(2026, 10, 28, 12));
+    const problems = generateDailyProblems();
+    localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+    render(<App />);
+    fireEvent.click(screen.getByTestId('daily-challenge-button'));
+
+    const answer = (index: number) => {
+      const { val1, operator, val2 } = problems[index];
+      fireEvent.change(screen.getByLabelText('Enter your answer'), {
+        target: { value: String(computeAnswer(val1, operator, val2)) },
+      });
+      fireEvent.click(screen.getByTestId('submit'));
+    };
+
+    answer(0);
+    answer(1);
+    answer(2);
+    expect(screen.getByText('Nice! +2')).toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(400));
+    answer(3);
+    expect(screen.getByTestId('streak-counter')).toHaveTextContent('×4');
+    expect(screen.getByText('Nice! +2')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1599));
+    expect(screen.getByText('Nice! +2')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByText('Nice! +2')).not.toBeInTheDocument();
+
+    answer(4);
+    expect(screen.getByText('On Fire! +5')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.queryByText('On Fire! +5')).not.toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('shows the missed equation and gives the next problem a fresh set of tries', () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   try {
