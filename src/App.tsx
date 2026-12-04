@@ -522,10 +522,15 @@ function App() {
     if (milestone) {
       if (soundEnabled) playStreakMilestoneSound();
       setStreakLabel(`${milestone.label} +${milestone.bonus}`);
-      const timer = setTimeout(() => setStreakLabel(null), 2000);
-      return () => clearTimeout(timer);
     }
   }, [streak]);
+
+  // Another correct answer can change the streak without replacing the popup.
+  useEffect(() => {
+    if (!streakLabel) return;
+    const timer = setTimeout(() => setStreakLabel(null), 2000);
+    return () => clearTimeout(timer);
+  }, [streakLabel]);
 
   const streakGlowStyle =
     streak >= 10
