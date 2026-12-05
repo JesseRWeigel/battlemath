@@ -727,6 +727,8 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
         val1,
         val2,
         operator,
+        // A replacement equation gets its own timer even if the operands repeat.
+        questionStartTime: Date.now(),
         // The old draft and its hints belong to the previous equation.
         answer: '',
         attempts: 0,
