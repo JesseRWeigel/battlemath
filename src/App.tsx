@@ -246,10 +246,16 @@ function App() {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+  const battleSoundEnabled = useRef(soundEnabled);
+  useEffect(() => {
+    battleSoundEnabled.current = soundEnabled;
+  }, [soundEnabled]);
+
+  // Changing the sound preference should not replay the last battle effect.
   useEffect(() => {
     if (isStoredState) return;
     if (numOfEnemies < previousNumOfEnemies) {
-      if (soundEnabled) {
+      if (battleSoundEnabled.current) {
         playCorrectSound();
         playEnemyDefeatSound();
       }
@@ -264,11 +270,11 @@ function App() {
       setTimeout(() => setDefeatingEnemy(false), 500);
       setTimeout(() => setHeroAnim('idle'), 400);
     } else if (numOfEnemies > previousNumOfEnemies) {
-      if (soundEnabled) playIncorrectSound();
+      if (battleSoundEnabled.current) playIncorrectSound();
       setNewEnemyIndex(numOfEnemies - 1);
       setTimeout(() => setNewEnemyIndex(null), 500);
     }
-  }, [numOfEnemies, previousNumOfEnemies, isStoredState, soundEnabled]);
+  }, [numOfEnemies, previousNumOfEnemies, isStoredState]);
 
   // A fast correct answer cancels the previous timer, so clear the
   // shake explicitly without interrupting a new attack animation.

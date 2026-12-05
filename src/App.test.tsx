@@ -1,8 +1,10 @@
 import { StrictMode } from 'react';
+import confetti from 'canvas-confetti';
 import App from './App';
 import { getTranslations } from './i18n';
 import { computeAnswer } from './AppReducer';
 import { generateDailyProblems, getDailyHistory } from './utils/DailyChallenge';
+import * as sounds from './utils/SoundEffects';
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
@@ -698,3 +700,49 @@ it.each(['decimal', 'decimals'])(
     expect(screen.getAllByTestId('enemies')).toHaveLength(enemies - 1);
   },
 );
+
+it('does not replay enemy defeat effects when toggling sound', () => {
+  const playCorrectSound = vi.spyOn(sounds, 'playCorrectSound');
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date(2026, 10, 28, 12));
+    const problems = generateDailyProblems();
+    localStorage.setItem(
+      'state',
+      JSON.stringify({ hasSeenTutorial: true, soundEnabled: true }),
+    );
+    vi.mocked(confetti).mockClear();
+    render(<App />);
+    fireEvent.click(screen.getByTestId('daily-challenge-button'));
+
+    const submit = (index: number) => {
+      const { val1, operator, val2 } = problems[index];
+      fireEvent.change(screen.getByLabelText('Enter your answer'), {
+        target: { value: String(computeAnswer(val1, operator, val2)) },
+      });
+      fireEvent.click(screen.getByTestId('submit'));
+    };
+
+    submit(0);
+    expect(confetti).toHaveBeenCalledTimes(1);
+    expect(playCorrectSound).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByLabelText('Show settings'));
+    fireEvent.click(screen.getByLabelText('Mute sound effects'));
+    expect(confetti).toHaveBeenCalledTimes(1);
+    expect(playCorrectSound).toHaveBeenCalledTimes(1);
+
+    submit(1);
+    expect(confetti).toHaveBeenCalledTimes(2);
+    expect(playCorrectSound).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByLabelText('Unmute sound effects'));
+    expect(confetti).toHaveBeenCalledTimes(2);
+    expect(playCorrectSound).toHaveBeenCalledTimes(1);
+
+    submit(2);
+    expect(confetti).toHaveBeenCalledTimes(3);
+    expect(playCorrectSound).toHaveBeenCalledTimes(2);
+  } finally {
+    playCorrectSound.mockRestore();
+    vi.useRealTimers();
+  }
+});
