@@ -239,6 +239,41 @@ it('catches the countdown up after returning to a throttled tab', () => {
   }
 });
 
+it('restarts the countdown when a new operation repeats both operands', () => {
+  vi.useFakeTimers();
+  const random = vi.spyOn(Math, 'random');
+  try {
+    vi.setSystemTime(new Date(2026, 11, 5, 12));
+    localStorage.setItem(
+      'state',
+      JSON.stringify({
+        hasSeenTutorial: true,
+        mode: 'addition',
+        difficulty: 'easy',
+        modeType: 'wholeNumber',
+        answerMode: 'type',
+      }),
+    );
+    render(<App />);
+    random.mockReturnValueOnce(0).mockReturnValueOnce(0);
+    fireEvent.click(screen.getByTestId('free-play-button'));
+    expect(document.getElementById('val1')).toHaveTextContent('1');
+    expect(document.getElementById('val2')).toHaveTextContent('1');
+    act(() => vi.advanceTimersByTime(12_000));
+    expect(screen.getByTestId('timer')).toHaveTextContent('18s');
+
+    fireEvent.click(screen.getByLabelText('Show settings'));
+    random.mockReturnValueOnce(0).mockReturnValueOnce(0);
+    fireEvent.click(screen.getByRole('radio', { name: '×' }));
+    expect(document.getElementById('val1')).toHaveTextContent('1');
+    expect(document.getElementById('val2')).toHaveTextContent('1');
+    expect(screen.getByTestId('timer')).toHaveTextContent('30s');
+  } finally {
+    random.mockRestore();
+    vi.useRealTimers();
+  }
+});
+
 it('dismisses the streak milestone on time after another quick answer', () => {
   vi.useFakeTimers();
   try {
