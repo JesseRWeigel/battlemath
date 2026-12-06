@@ -968,6 +968,7 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
         isStoredState: true,
         showTutorial: storedState.hasSeenTutorial ? false : true,
         hasSeenTutorial: storedState.hasSeenTutorial ?? false,
+        answerMode: storedState.answerMode === 'choose' ? 'choose' : 'type',
         levelProgress: storedState.levelProgress ?? {},
         practiceMode: storedState.practiceMode === true,
         practiceBestScore: storedState.practiceBestScore ?? 0,
