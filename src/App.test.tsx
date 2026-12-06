@@ -781,3 +781,29 @@ it('does not replay enemy defeat effects when toggling sound', () => {
     vi.useRealTimers();
   }
 });
+
+it('opens global settings above levels without starting a round', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  render(<App />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Show settings' }));
+  const languages = screen.getByRole('radiogroup', { name: 'Select language' });
+  const dailyButton = screen.getByTestId('daily-challenge-button');
+  expect(
+    languages.compareDocumentPosition(dailyButton) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(screen.queryByTestId('operation-selector')).not.toBeInTheDocument();
+  fireEvent.click(within(languages).getByText('FR'));
+  expect(
+    screen.getByRole('heading', { name: getTranslations('fr').title }),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Mute sound effects' }));
+  expect(JSON.parse(localStorage.getItem('state')!)).toMatchObject({
+    locale: 'fr',
+    soundEnabled: false,
+  });
+  expect(dailyButton).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Hide settings' }));
+  expect(languages).not.toBeInTheDocument();
+});
