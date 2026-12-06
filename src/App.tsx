@@ -753,23 +753,11 @@ function App() {
             </View>
           )}
 
-          {/* === LEVEL SELECT SCREEN === */}
-          {gameScreen === 'levelSelect' && (
-            <LevelSelect
-              progress={practiceMode ? practiceLevelProgress : levelProgress}
-              practiceMode={practiceMode}
-              onSelectLevel={handleSelectLevel}
-              onFreePlay={handleFreePlay}
-              onDailyChallenge={handleDailyChallenge}
-              t={t}
-            />
-          )}
-
           {/* === COLLAPSIBLE SETTINGS === */}
-          {gameScreen !== 'levelSelect' && showSettings && (
+          {showSettings && (
             <View style={[styles.cardPanel, styles.settingsPanel]}>
               <View style={styles.pickerContainer}>
-                {!isDailyChallenge && (
+                {gameScreen !== 'levelSelect' && !isDailyChallenge && (
                   <>
                     <SegmentedButtonGroup
                       options={OPERATIONS}
@@ -864,6 +852,19 @@ function App() {
               </View>
             </View>
           )}
+
+          {/* === LEVEL SELECT SCREEN === */}
+          {gameScreen === 'levelSelect' && (
+            <LevelSelect
+              progress={practiceMode ? practiceLevelProgress : levelProgress}
+              practiceMode={practiceMode}
+              onSelectLevel={handleSelectLevel}
+              onFreePlay={handleFreePlay}
+              onDailyChallenge={handleDailyChallenge}
+              t={t}
+            />
+          )}
+
           {gameScreen !== 'levelSelect' && (
             <>
               <View
