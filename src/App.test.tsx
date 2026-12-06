@@ -807,3 +807,40 @@ it('opens global settings above levels without starting a round', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Hide settings' }));
   expect(languages).not.toBeInTheDocument();
 });
+
+it('restores the answer format after reload and carries it into new rounds', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  const first = render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Show settings' }));
+  fireEvent.click(screen.getByText('Choose', { exact: true }));
+  first.unmount();
+
+  const second = render(<App />);
+  fireEvent.click(screen.getByTestId('daily-challenge-button'));
+  expect(screen.getAllByRole('button', { name: /^Answer / })).toHaveLength(4);
+  expect(screen.queryByLabelText('Enter your answer')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Show settings' }));
+  fireEvent.click(screen.getByText('Type', { exact: true }));
+  second.unmount();
+
+  render(<App />);
+  fireEvent.click(screen.getByTestId('free-play-button'));
+  expect(screen.getByLabelText('Enter your answer')).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: /^Answer / }),
+  ).not.toBeInTheDocument();
+});
+
+it('defaults to typing if an older or invalid save has no supported answer format', () => {
+  localStorage.setItem(
+    'state',
+    JSON.stringify({ hasSeenTutorial: true, answerMode: 'unknown' }),
+  );
+  render(<App />);
+  expect(JSON.parse(localStorage.getItem('state')!)).toHaveProperty(
+    'answerMode',
+    'type',
+  );
+  fireEvent.click(screen.getByTestId('free-play-button'));
+  expect(screen.getByLabelText('Enter your answer')).toBeInTheDocument();
+});

@@ -451,6 +451,7 @@ function App() {
       locale,
       soundEnabled,
       highContrast,
+      answerMode,
     });
   }, [
     canPersistState,
@@ -473,6 +474,7 @@ function App() {
     locale,
     soundEnabled,
     highContrast,
+    answerMode,
   ]);
   const submitMsgText = isErrorMessage
     ? highContrast
