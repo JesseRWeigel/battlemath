@@ -844,3 +844,25 @@ it('defaults to typing if an older or invalid save has no supported answer forma
   fireEvent.click(screen.getByTestId('free-play-button'));
   expect(screen.getByLabelText('Enter your answer')).toBeInTheDocument();
 });
+
+it('exposes the checked answer format in the settings radio group', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Show settings' }));
+
+  const formats = within(
+    screen.getByRole('radiogroup', { name: 'Select answer mode' }),
+  );
+  expect(
+    formats.getByRole('radio', { name: 'Type', checked: true }),
+  ).toBeInTheDocument();
+  fireEvent.click(
+    formats.getByRole('radio', { name: 'Choose', checked: false }),
+  );
+  expect(
+    formats.getByRole('radio', { name: 'Choose', checked: true }),
+  ).toBeInTheDocument();
+  expect(
+    formats.getByRole('radio', { name: 'Type', checked: false }),
+  ).toBeInTheDocument();
+});

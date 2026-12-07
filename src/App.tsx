@@ -151,7 +151,8 @@ function SegmentedButtonGroup({
             ]}
             onPress={() => onSelect(option.value)}
             accessibilityRole="radio"
-            accessibilityState={{ selected: isActive }}
+            accessibilityState={{ checked: isActive }}
+            {...{ accessibilityChecked: isActive }}
             accessibilityLabel={option.label}
           >
             <Text style={styles.segmentedButtonText}>{option.label}</Text>
