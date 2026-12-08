@@ -866,3 +866,37 @@ it('exposes the checked answer format in the settings radio group', () => {
     formats.getByRole('radio', { name: 'Type', checked: false }),
   ).toBeInTheDocument();
 });
+
+it('does not identify the correct decimal choice by its number format', () => {
+  localStorage.setItem(
+    'state',
+    JSON.stringify({ hasSeenTutorial: true, modeType: 'decimal' }),
+  );
+  render(<App />);
+  const random = vi
+    .spyOn(Math, 'random')
+    .mockReturnValueOnce(0.25)
+    .mockReturnValueOnce(0.0625);
+  try {
+    fireEvent.click(screen.getByTestId('free-play-button'));
+  } finally {
+    random.mockRestore();
+  }
+  expect(document.getElementById('val1')).toHaveTextContent(/^2$/);
+  expect(document.getElementById('val2')).toHaveTextContent(/^0\.5$/);
+  fireEvent.click(screen.getByLabelText('Show settings'));
+  fireEvent.click(screen.getByRole('radio', { name: 'Choose' }));
+
+  const choices = screen.getAllByRole('button', { name: /^Answer / });
+  const values = choices.map((choice) => Number(choice.textContent));
+  expect(new Set(values).size).toBe(4);
+  expect(
+    choices.every((choice) => /^-?\d+\.\d$/.test(choice.textContent ?? '')),
+  ).toBe(true);
+  expect(
+    new Set(choices.map((choice) => choice.textContent?.split('.')[1])).size,
+  ).toBe(4);
+  const enemies = screen.getAllByTestId('enemies').length;
+  fireEvent.click(screen.getByRole('button', { name: 'Answer 2.5' }));
+  expect(screen.getAllByTestId('enemies')).toHaveLength(enemies - 1);
+});

@@ -286,6 +286,31 @@ export function computeAnswer(
 export function generateChoices(correctAnswer: number): number[] {
   const choices = [correctAnswer];
   const range = Math.max(Math.abs(correctAnswer) * 0.3, 3);
+  if (!Number.isInteger(correctAnswer)) {
+    // The answer's decimal precision should not give it away. Work in
+    // tenths or hundredths so rounding cannot turn a distractor into the answer.
+    const scale = Number.isInteger(correctAnswer * 10) ? 10 : 100;
+    const answerUnits = Math.round(correctAnswer * scale);
+    const span = Math.floor(range * scale);
+    const endings = new Set([Math.abs(answerUnits) % scale]);
+    const addDecimalChoice = (units: number) => {
+      const ending = Math.abs(units) % scale;
+      if (ending % 10 === 0 || endings.has(ending)) return;
+      endings.add(ending);
+      choices.push(units / scale);
+    };
+    for (let i = 0; i < 16 && choices.length < 4; i++) {
+      addDecimalChoice(
+        answerUnits + Math.floor(Math.random() * (2 * span + 1)) - span,
+      );
+    }
+    // Finish even if the random draws keep repeating or rounding to integers.
+    for (let offset = 1; choices.length < 4; offset++) {
+      addDecimalChoice(answerUnits + offset);
+    }
+    return choices.sort(() => Math.random() - 0.5);
+  }
+
   while (choices.length < 4) {
     const offset = Math.floor(Math.random() * range * 2) - range;
     const distractor = Math.round(correctAnswer + offset);
