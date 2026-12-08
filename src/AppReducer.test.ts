@@ -1245,8 +1245,31 @@ describe('generateChoices', () => {
       const choices = generateChoices(42);
       const unique = new Set(choices);
       expect(unique.size).toBe(4);
+      expect(choices.every(Number.isInteger)).toBe(true);
     }
   });
+
+  it.each([
+    [-0.7, 1],
+    [2.51, 2],
+  ])(
+    'matches the precision of %d with distinct decimal endings after repeated random draws',
+    (correct, decimalPlaces) => {
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+      try {
+        const choices = generateChoices(correct);
+        expect(choices).toHaveLength(4);
+        expect(choices).toContain(correct);
+        const endings = choices.map((choice) => String(choice).split('.')[1]);
+        expect(
+          endings.every((ending) => ending?.length === decimalPlaces),
+        ).toBe(true);
+        expect(new Set(endings).size).toBe(4);
+      } finally {
+        random.mockRestore();
+      }
+    },
+  );
 });
 
 describe('SELECT_LEVEL', () => {
