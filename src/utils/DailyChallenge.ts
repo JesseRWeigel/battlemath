@@ -88,6 +88,16 @@ export function saveDailyResult(
   const saved = readStoredRecord<Record<string, DailyResult>>(key);
   if (saved.status === 'unavailable') return;
   const history = saved.status === 'ok' ? saved.value : {};
+  const existing = history[result.date];
+  // Once a completion is recorded, a previously opened tab must not
+  // replace it when that tab finishes later.
+  if (
+    existing?.completed === true &&
+    Number.isFinite(existing.score) &&
+    Number.isFinite(existing.accuracy)
+  ) {
+    return;
+  }
   writeStoredRecord(key, { ...history, [result.date]: result });
 }
 

@@ -161,3 +161,54 @@ describe('saveDailyResult / getDailyHistory', () => {
     expect(history['2026-03-18'].score).toBe(100);
   });
 });
+
+it.each([false, true])(
+  'preserves a completed daily result when another tab finishes in the same mode (%s)',
+  (practice) => {
+    const date = '2026-03-18';
+    const original = { date, score: 100, accuracy: 95, completed: true };
+    saveDailyResult(original, practice);
+    saveDailyResult(
+      { date, score: 30, accuracy: 70, completed: true },
+      practice,
+    );
+    expect(getDailyHistory(practice)[date]).toEqual(original);
+
+    const otherMode = { date, score: 90, accuracy: 90, completed: true };
+    saveDailyResult(otherMode, !practice);
+    expect(getDailyHistory(!practice)[date]).toEqual(otherMode);
+  },
+);
+
+it('repairs a malformed result without dropping other days', () => {
+  const earlier = {
+    date: '2026-03-17',
+    score: 100,
+    accuracy: 95,
+    completed: true,
+  };
+  const result = { ...earlier, date: '2026-03-18' };
+  localStorage.setItem(
+    'dailyChallengeHistory',
+    JSON.stringify({
+      [earlier.date]: earlier,
+      [result.date]: { completed: true, score: 'unknown' },
+    }),
+  );
+  saveDailyResult(result);
+  expect(getDailyHistory()).toEqual({
+    [earlier.date]: earlier,
+    [result.date]: result,
+  });
+});
+
+it('preserves unavailable history instead of replacing it', () => {
+  localStorage.setItem('dailyChallengeHistory', '{broken');
+  saveDailyResult({
+    date: '2026-03-18',
+    score: 100,
+    accuracy: 100,
+    completed: true,
+  });
+  expect(localStorage.getItem('dailyChallengeHistory')).toBe('{broken');
+});
