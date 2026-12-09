@@ -3,7 +3,11 @@ import confetti from 'canvas-confetti';
 import App from './App';
 import { getTranslations } from './i18n';
 import { computeAnswer } from './AppReducer';
-import { generateDailyProblems, getDailyHistory } from './utils/DailyChallenge';
+import {
+  generateDailyProblems,
+  getDailyHistory,
+  getTodayKey,
+} from './utils/DailyChallenge';
 import * as sounds from './utils/SoundEffects';
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
@@ -193,6 +197,53 @@ it.each(['midnight timer', 'returning to the tab'])(
     } finally {
       vi.useRealTimers();
     }
+  },
+);
+
+it.each([false, true])(
+  'refreshes the open daily card when another tab completes the same mode (practice: %s)',
+  (practiceMode) => {
+    localStorage.setItem(
+      'state',
+      JSON.stringify({ hasSeenTutorial: true, practiceMode }),
+    );
+    render(<App />);
+    const date = getTodayKey();
+    const activeKey = practiceMode
+      ? 'dailyPracticeHistory'
+      : 'dailyChallengeHistory';
+    const otherKey = practiceMode
+      ? 'dailyChallengeHistory'
+      : 'dailyPracticeHistory';
+    const newValue = JSON.stringify({
+      [date]: { date, score: 78, accuracy: 92, completed: true },
+    });
+    const fromOtherTab = (key: string | null, value: string | null) =>
+      fireEvent(
+        window,
+        new StorageEvent('storage', {
+          key,
+          newValue: value,
+          storageArea: localStorage,
+        }),
+      );
+
+    localStorage.setItem(otherKey, newValue);
+    fromOtherTab(otherKey, newValue);
+    expect(screen.getByTestId('daily-challenge-button')).toBeInTheDocument();
+
+    localStorage.setItem(activeKey, newValue);
+    fromOtherTab(activeKey, newValue);
+    expect(screen.getByText(/Score: 78.*Accuracy: 92%/)).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('daily-challenge-button'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/1 day streak/)).toBeInTheDocument();
+
+    localStorage.clear();
+    fromOtherTab(null, null);
+    expect(screen.getByTestId('daily-challenge-button')).toBeInTheDocument();
+    expect(screen.queryByText(/1 day streak/)).not.toBeInTheDocument();
   },
 );
 

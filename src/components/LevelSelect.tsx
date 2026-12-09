@@ -5,6 +5,7 @@ import { Translations } from '../i18n';
 import {
   getTodayKey,
   getDailyHistory,
+  getDailyHistoryKey,
   getDailyStreak,
 } from '../utils/DailyChallenge';
 
@@ -89,17 +90,22 @@ function DailyChallengeCard({
     const onVisible = () => {
       if (document.visibilityState === 'visible') refresh();
     };
+    const onStorage = ({ key }: StorageEvent) => {
+      if (key === null || key === getDailyHistoryKey(practiceMode)) refresh();
+    };
     refresh();
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('storage', onStorage);
     window.addEventListener('pageshow', refresh);
     window.addEventListener('focus', refresh);
     return () => {
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('storage', onStorage);
       window.removeEventListener('pageshow', refresh);
       window.removeEventListener('focus', refresh);
     };
-  }, []);
+  }, [practiceMode]);
 
   const history = getDailyHistory(practiceMode);
   const todayResult = history[getTodayKey(today)];
