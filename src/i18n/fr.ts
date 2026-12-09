@@ -14,6 +14,7 @@ export const fr: Translations = {
   backspace: 'Effacer le dernier caractère',
   minusSign: 'Signe moins',
   decimalPoint: 'Point décimal',
+  decimalRounding: 'Arrondis à deux décimales si nécessaire.',
   playAgain: 'Rejouer',
   victory: 'Victoire !',
   score: 'Score',

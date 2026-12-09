@@ -12,6 +12,7 @@ export interface Translations {
   backspace: string;
   minusSign: string;
   decimalPoint: string;
+  decimalRounding: string;
   playAgain: string;
   victory: string;
   score: string;
