@@ -67,7 +67,7 @@ export interface DailyResult {
   completed: boolean;
 }
 
-function historyKey(practiceMode: boolean): string {
+export function getDailyHistoryKey(practiceMode: boolean): string {
   return practiceMode ? 'dailyPracticeHistory' : 'dailyChallengeHistory';
 }
 
@@ -75,7 +75,7 @@ export function getDailyHistory(
   practiceMode = false,
 ): Record<string, DailyResult> {
   const saved = readStoredRecord<Record<string, DailyResult>>(
-    historyKey(practiceMode),
+    getDailyHistoryKey(practiceMode),
   );
   return saved.status === 'ok' ? saved.value : {};
 }
@@ -84,7 +84,7 @@ export function saveDailyResult(
   result: DailyResult,
   practiceMode = false,
 ): void {
-  const key = historyKey(practiceMode);
+  const key = getDailyHistoryKey(practiceMode);
   const saved = readStoredRecord<Record<string, DailyResult>>(key);
   if (saved.status === 'unavailable') return;
   const history = saved.status === 'ok' ? saved.value : {};
