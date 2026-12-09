@@ -14,6 +14,7 @@ export const es: Translations = {
   backspace: 'Borrar último carácter',
   minusSign: 'Signo menos',
   decimalPoint: 'Punto decimal',
+  decimalRounding: 'Redondea a dos decimales si hace falta.',
   playAgain: 'Jugar de Nuevo',
   victory: '\u00a1Victoria!',
   score: 'Puntos',

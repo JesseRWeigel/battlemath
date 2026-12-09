@@ -477,6 +477,13 @@ function App() {
     highContrast,
     answerMode,
   ]);
+  const showDecimalRounding =
+    answerMode === 'type' &&
+    (modeType === 'decimal' || modeType === 'decimals');
+  const decimalRoundingId = 'decimal-rounding';
+  const answerDescription = showDecimalRounding
+    ? { accessibilityDescribedBy: decimalRoundingId }
+    : {};
   const submitMsgText = isErrorMessage
     ? highContrast
       ? styles.msgTextErrorHC
@@ -1148,6 +1155,14 @@ function App() {
                       </Text>
                     </View>
                   )}
+                  {showDecimalRounding && (
+                    <Text
+                      nativeID={decimalRoundingId}
+                      style={styles.roundingNote}
+                    >
+                      {t.decimalRounding}
+                    </Text>
+                  )}
                   <View style={styles.mathRow}>
                     <Text
                       nativeID="val1"
@@ -1197,6 +1212,7 @@ function App() {
                             highContrast && highContrastStyles.input,
                             { lineHeight: 40, height: 40, fontSize: 22 },
                           ]}
+                          {...answerDescription}
                           accessibilityLabel="Current answer"
                         >
                           {answer || ' '}
@@ -1213,6 +1229,7 @@ function App() {
                           onKeyPress={handleKeyDown as any}
                           value={answer}
                           ref={submitInputRef}
+                          {...answerDescription}
                           accessibilityLabel="Enter your answer"
                         />
                       ))}
@@ -1462,6 +1479,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold' as const,
     fontFamily: '"Poppins", sans-serif',
     color: '#fff',
+  },
+  roundingNote: {
+    color: '#fff',
+    textAlign: 'center',
+    fontFamily: '"Poppins", sans-serif',
+    fontSize: 14,
+    marginBottom: 4,
   },
   mathRow: {
     flexDirection: 'row',

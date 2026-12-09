@@ -900,3 +900,41 @@ it('does not identify the correct decimal choice by its number format', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Answer 2.5' }));
   expect(screen.getAllByTestId('enemies')).toHaveLength(enemies - 1);
 });
+
+it('explains how to round typed decimal answers before grading them', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  render(<App />);
+  fireEvent.click(screen.getByTestId('free-play-button'));
+  const guidance = 'Round to two decimal places if needed.';
+  const answer = screen.getByLabelText('Enter your answer');
+  expect(screen.queryByText(guidance)).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByLabelText('Show settings'));
+  fireEvent.click(screen.getByText('÷', { exact: true }));
+  const random = vi.spyOn(Math, 'random');
+  try {
+    random.mockReturnValueOnce(0.125).mockReturnValueOnce(0.375);
+    fireEvent.click(screen.getByText('Decimal', { exact: true }));
+  } finally {
+    random.mockRestore();
+  }
+  expect(document.getElementById('val1')).toHaveTextContent(/^1$/);
+  expect(document.getElementById('val2')).toHaveTextContent(/^3$/);
+  expect(screen.getByText(guidance)).toBeVisible();
+  expect(answer).toHaveAccessibleDescription(guidance);
+
+  fireEvent.click(screen.getByText('ES', { exact: true }));
+  expect(answer).toHaveAccessibleDescription(
+    'Redondea a dos decimales si hace falta.',
+  );
+  const before = JSON.parse(localStorage.getItem('state')!).numOfEnemies;
+  fireEvent.change(answer, { target: { value: '0.33' } });
+  fireEvent.click(screen.getByTestId('submit'));
+  expect(JSON.parse(localStorage.getItem('state')!).numOfEnemies).toBe(
+    before - 1,
+  );
+  fireEvent.click(screen.getByText('Elegir', { exact: true }));
+  expect(
+    screen.queryByText(getTranslations('es').decimalRounding),
+  ).not.toBeInTheDocument();
+});
