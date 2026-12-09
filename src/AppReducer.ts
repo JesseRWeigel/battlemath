@@ -1012,6 +1012,8 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
         practiceMode: storedState.practiceMode === true,
         practiceBestScore: storedState.practiceBestScore ?? 0,
         practiceLevelProgress: storedState.practiceLevelProgress ?? {},
+        // Restore the menu, not the previous round's celebration.
+        won: false,
         gameScreen: 'levelSelect',
         currentLevel: null,
       };
