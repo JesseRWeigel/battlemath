@@ -101,6 +101,57 @@ it('records a challenge against the date it started across midnight', () => {
   }
 });
 
+it.each([false, true])(
+  'replays the same Daily Challenge after victory (practice: %s)',
+  (practiceMode) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const startedAt = new Date(2026, 10, 24, 23, 59, 59);
+      vi.setSystemTime(startedAt);
+      localStorage.setItem(
+        'state',
+        JSON.stringify({ hasSeenTutorial: true, practiceMode }),
+      );
+      const problems = generateDailyProblems(startedAt);
+      render(<App />);
+      fireEvent.click(screen.getByTestId('daily-challenge-button'));
+
+      const finishRound = () => {
+        for (const [index, { val1, val2, operator }] of problems.entries()) {
+          expect(screen.getByTestId('enemy-count')).toHaveTextContent(
+            `Enemies: ${problems.length - index}`,
+          );
+          expect(document.getElementById('val1')).toHaveTextContent(
+            String(val1),
+          );
+          expect(document.getElementById('val2')).toHaveTextContent(
+            String(val2),
+          );
+          fireEvent.change(screen.getByLabelText('Enter your answer'), {
+            target: { value: String(computeAnswer(val1, operator, val2)) },
+          });
+          fireEvent.click(screen.getByTestId('submit'));
+        }
+      };
+
+      finishRound();
+      const firstResult = getDailyHistory(practiceMode);
+      expect(Object.keys(firstResult)).toEqual(['2026-11-24']);
+      vi.setSystemTime(new Date(2026, 10, 25, 0, 0, 1));
+      fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
+      expect(screen.getByTestId('score')).toHaveTextContent('Score: 0');
+      expect(screen.getByTestId('timer')).toHaveTextContent(
+        practiceMode ? 'Untimed practice' : '30s',
+      );
+      finishRound();
+      expect(getDailyHistory(practiceMode)).toEqual(firstResult);
+      expect(getDailyHistory(!practiceMode)).toEqual({});
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
+
 it.each(['midnight timer', 'returning to the tab'])(
   'unlocks the next daily challenge after %s without reloading',
   (refresh) => {

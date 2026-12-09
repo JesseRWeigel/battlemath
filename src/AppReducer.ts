@@ -381,6 +381,20 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
 
   switch (action.type) {
     case TYPES.RESTART: {
+      // Replay the challenge that was just played, even after local midnight.
+      if (
+        state.isDailyChallenge &&
+        state.dailyChallengeDate &&
+        state.dailyProblems.length
+      ) {
+        return reducer(state, {
+          type: TYPES.START_DAILY_CHALLENGE,
+          payload: {
+            problems: state.dailyProblems,
+            date: state.dailyChallengeDate,
+          },
+        });
+      }
       let val = randomNumber();
       switch (state.mode) {
         case 'division': {
