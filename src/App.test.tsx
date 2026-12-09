@@ -989,3 +989,52 @@ it('explains how to round typed decimal answers before grading them', () => {
     screen.queryByText(getTranslations('es').decimalRounding),
   ).not.toBeInTheDocument();
 });
+
+it('celebrates a new win but does not replay it when the level menu reloads', () => {
+  const fanfare = vi.spyOn(sounds, 'playVictoryFanfare');
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date(2026, 11, 9, 12));
+    const day = '2026-12-09';
+    localStorage.setItem(
+      'state',
+      JSON.stringify({ hasSeenTutorial: true, soundEnabled: true }),
+    );
+    const first = render(<App />);
+    fireEvent.click(screen.getByTestId('daily-challenge-button'));
+    for (const { val1, operator, val2 } of generateDailyProblems()) {
+      fireEvent.change(screen.getByLabelText('Enter your answer'), {
+        target: { value: String(computeAnswer(val1, operator, val2)) },
+      });
+      fireEvent.click(screen.getByTestId('submit'));
+    }
+    expect(fanfare).toHaveBeenCalledTimes(1);
+    expect(getDailyHistory()[day]).toMatchObject({
+      completed: true,
+      accuracy: 100,
+    });
+    first.unmount();
+    // Simulate a saved win from a version that still stored transient state.
+    localStorage.setItem(
+      'state',
+      JSON.stringify({
+        ...JSON.parse(localStorage.getItem('state')!),
+        won: true,
+      }),
+    );
+    fanfare.mockClear();
+    render(<App />);
+    expect(screen.getByTestId('free-play-button')).toBeInTheDocument();
+    expect(fanfare).not.toHaveBeenCalled();
+    expect(getDailyHistory()[day]).toMatchObject({
+      completed: true,
+      accuracy: 100,
+    });
+    expect(JSON.parse(localStorage.getItem('state')!)).not.toHaveProperty(
+      'won',
+    );
+  } finally {
+    fanfare.mockRestore();
+    vi.useRealTimers();
+  }
+});
