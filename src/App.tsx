@@ -42,6 +42,7 @@ import {
   saveDailyResult,
 } from './utils/DailyChallenge';
 import { readStoredRecord, writeStoredRecord } from './utils/StoredRecord';
+import { mergeLevelProgress, highestScore } from './utils/ProgressRecords';
 
 // Character sprite imports
 import heroIdle from './assets/images/characters/hero_idle.png';
@@ -432,6 +433,9 @@ function App() {
   }, []);
   useEffect(() => {
     if (!canPersistState) return;
+    const saved = readStoredRecord<Partial<typeof initialState>>('state');
+    if (saved.status === 'unavailable') return;
+    const latest = saved.status === 'ok' ? saved.value : undefined;
     writeStoredRecord('state', {
       answer,
       numOfEnemies,
@@ -443,11 +447,17 @@ function App() {
       modeType,
       previousNumOfEnemies,
       hasSeenTutorial,
-      levelProgress,
+      levelProgress: mergeLevelProgress(levelProgress, latest?.levelProgress),
       practiceMode,
-      practiceBestScore,
-      practiceLevelProgress,
-      bestScore,
+      practiceBestScore: highestScore(
+        practiceBestScore,
+        latest?.practiceBestScore,
+      ),
+      practiceLevelProgress: mergeLevelProgress(
+        practiceLevelProgress,
+        latest?.practiceLevelProgress,
+      ),
+      bestScore: highestScore(bestScore, latest?.bestScore),
       locale,
       soundEnabled,
       highContrast,
