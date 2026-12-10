@@ -1089,3 +1089,90 @@ it('celebrates a new win but does not replay it when the level menu reloads', ()
     vi.useRealTimers();
   }
 });
+
+it('keeps newer timed and practice records when a stale tab saves a setting', () => {
+  const older = {
+    hasSeenTutorial: true,
+    bestScore: 50,
+    practiceBestScore: 20,
+    levelProgress: {
+      1: {
+        levelId: 1,
+        completed: true,
+        stars: 2,
+        bestScore: 50,
+        bestAccuracy: 100,
+      },
+    },
+    practiceLevelProgress: {
+      1: {
+        levelId: 1,
+        completed: true,
+        stars: 1,
+        bestScore: 20,
+        bestAccuracy: 70,
+      },
+    },
+  };
+  localStorage.setItem('state', JSON.stringify(older));
+  const staleTab = render(<App />);
+
+  // A second tab records better results while the original menu remains open.
+  const newer = {
+    ...older,
+    bestScore: 95,
+    practiceBestScore: 35,
+    levelProgress: {
+      1: {
+        levelId: 1,
+        completed: true,
+        stars: 3,
+        bestScore: 95,
+        bestAccuracy: 100,
+      },
+      2: {
+        levelId: 2,
+        completed: true,
+        stars: 2,
+        bestScore: 40,
+        bestAccuracy: 80,
+      },
+    },
+    practiceLevelProgress: {
+      1: {
+        levelId: 1,
+        completed: true,
+        stars: 2,
+        bestScore: 35,
+        bestAccuracy: 90,
+      },
+    },
+  };
+  localStorage.setItem('state', JSON.stringify(newer));
+  fireEvent.click(screen.getByRole('button', { name: 'Show settings' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Mute sound effects' }));
+
+  expect(JSON.parse(localStorage.getItem('state')!)).toMatchObject({
+    ...newer,
+    soundEnabled: false,
+  });
+
+  staleTab.unmount();
+  render(<App />);
+  fireEvent.click(screen.getByTestId('free-play-button'));
+  expect(screen.getByTestId('best-score')).toHaveTextContent('95');
+});
+
+it('does not replace a save that became unreadable while playing', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  render(<App />);
+
+  localStorage.setItem('state', '{invalid record');
+  fireEvent.click(screen.getByRole('button', { name: 'Show settings' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Mute sound effects' }));
+
+  expect(
+    screen.getByRole('button', { name: 'Unmute sound effects' }),
+  ).toBeInTheDocument();
+  expect(localStorage.getItem('state')).toBe('{invalid record');
+});
