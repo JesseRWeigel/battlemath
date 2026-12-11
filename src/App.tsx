@@ -1149,7 +1149,7 @@ function App() {
                   {hintLevel > 0 && hintLevel < 3 && (
                     <View style={styles.hintBubble}>
                       <Text style={styles.hintText}>
-                        {generateHint(val1, val2, operator, hintLevel)}
+                        {generateHint(val1, val2, operator, hintLevel, t)}
                       </Text>
                     </View>
                   )}

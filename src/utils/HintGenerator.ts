@@ -46,8 +46,14 @@ export function generateHint(
   }
 
   if (hintLevel === 2) {
-    const low = Math.floor(answer * 0.8);
-    const high = Math.ceil(answer * 1.2);
+    const bounds = [answer * 0.8, answer * 1.2];
+    const low = Math.floor(Math.min(...bounds));
+    const high = Math.ceil(Math.max(...bounds));
+    if (val1 < 0 || val2 < 0) {
+      return t
+        ? interpolate(t.hintRange, { low, high })
+        : `The answer is between ${low} and ${high}.`;
+    }
     if (t) {
       const vars = { val1, val2, low, high };
       switch (operator) {

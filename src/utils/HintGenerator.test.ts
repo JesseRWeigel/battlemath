@@ -23,6 +23,16 @@ describe('generateHint', () => {
     it('multiplication hint', () => {
       expect(generateHint(3, 4, '*', 2)).toContain('groups of');
     });
+    it.each([
+      [-5, 10, '*', -60, -40],
+      [5, -10, '*', -60, -40],
+      [35, 85, '-', -60, -40],
+      [5, -10, '-', 12, 18],
+    ])('keeps bounds ordered for %s and %s (%s)', (a, b, op, low, high) => {
+      expect(generateHint(a, b, op, 2)).toContain(
+        `The answer is between ${low} and ${high}.`,
+      );
+    });
     it('division hint', () => {
       expect(generateHint(8, 4, '/', 2)).toContain('fit into');
     });

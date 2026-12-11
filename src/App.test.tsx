@@ -1176,3 +1176,33 @@ it('does not replace a save that became unreadable while playing', () => {
   ).toBeInTheDocument();
   expect(localStorage.getItem('state')).toBe('{invalid record');
 });
+
+it('shows an ordered, localized range after two wrong negative-number answers', () => {
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0.4);
+  try {
+    localStorage.setItem(
+      'state',
+      JSON.stringify({
+        hasSeenTutorial: true,
+        practiceMode: true,
+        mode: 'multiplication',
+        modeType: 'negative',
+        operator: '*',
+        difficulty: 'easy',
+        locale: 'es',
+      }),
+    );
+    render(<App />);
+    fireEvent.click(screen.getByTestId('free-play-button'));
+    const answer = screen.getByRole('textbox');
+    for (let i = 0; i < 2; i++) {
+      fireEvent.change(answer, { target: { value: '0' } });
+      fireEvent.click(screen.getByTestId('submit'));
+    }
+    expect(
+      screen.getByText('La respuesta está entre -20 y -12.'),
+    ).toBeInTheDocument();
+  } finally {
+    random.mockRestore();
+  }
+});
