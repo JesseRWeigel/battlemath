@@ -76,6 +76,28 @@ it('offers a labeled keyboard-operable practice checkbox and persists it', async
   expect(JSON.parse(localStorage.getItem('state')!).bestScore).toBe(42);
 });
 
+it('keeps the changing countdown out of score announcements', () => {
+  vi.useFakeTimers();
+  try {
+    localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+    render(<App />);
+    fireEvent.click(screen.getByTestId('daily-challenge-button'));
+    const timer = screen.getByTestId('timer');
+    expect(timer).toHaveTextContent('30s');
+    expect(
+      timer.closest('[aria-live="polite"], [aria-live="assertive"]'),
+    ).toBeNull();
+    expect(screen.getByTestId('score')).toHaveAttribute('aria-live', 'polite');
+
+    act(() => vi.advanceTimersByTime(1000));
+
+    expect(timer).toHaveTextContent('29s');
+    expect(screen.getByTestId('score')).toHaveTextContent('Score: 0');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('records a challenge against the date it started across midnight', () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   try {

@@ -708,7 +708,6 @@ function App() {
                 },
                 streakGlowStyle,
               ]}
-              accessibilityLiveRegion="polite"
             >
               <Text
                 style={[
@@ -721,6 +720,7 @@ function App() {
               </Text>
               <Text
                 style={[styles.scoreText, { color: '#fff' }]}
+                accessibilityLiveRegion="polite"
                 testID="score"
               >{`${t.score}: ${score}`}</Text>
               <Text
@@ -764,6 +764,7 @@ function App() {
                       animationFillMode: 'forwards',
                     } as any,
                   ]}
+                  accessibilityLiveRegion="polite"
                 >
                   {streakLabel}
                 </Text>
