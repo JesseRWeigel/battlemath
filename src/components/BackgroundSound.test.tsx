@@ -137,3 +137,32 @@ it('can pause an autoplay request before the browser finishes starting it', asyn
     screen.getByRole('button', { name: 'Play background music' }),
   ).toBeInTheDocument();
 });
+
+it('can mute before the first track is ready and start it with a later gesture', async () => {
+  render(<BackgroundSound url="addition.mp3" />);
+  const [audio] = TestAudio.tracks;
+
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Pause background music' }),
+  );
+  expect(audio.play).not.toHaveBeenCalled();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Play background music' }),
+  );
+  expect(audio.play).toHaveBeenCalledOnce();
+  await ready(audio);
+  expect(audio.play).toHaveBeenCalledOnce();
+});
+
+it('does not start the first track if muted while it is still loading', async () => {
+  render(<BackgroundSound url="addition.mp3" />);
+  const [audio] = TestAudio.tracks;
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Pause background music' }),
+  );
+  await ready(audio);
+  expect(audio.play).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole('button', { name: 'Play background music' }),
+  ).toBeInTheDocument();
+});
