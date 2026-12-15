@@ -6,14 +6,15 @@ export interface BackgroundSoundProps {
 }
 
 const BackgroundSound = ({ url }: BackgroundSoundProps) => {
-  const [isReady, setReady] = useState(false);
-  const [isPlaying, setPlaying] = useState(false);
+  const [isPlaying, setPlaying] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const wantsPlayRef = useRef(true);
   const playRequestRef = useRef(0);
+  const requestedAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const play = useCallback(async (audio: HTMLAudioElement) => {
     const request = ++playRequestRef.current;
+    requestedAudioRef.current = audio;
     try {
       await audio.play();
       if (audioRef.current !== audio || !wantsPlayRef.current) {
@@ -33,13 +34,12 @@ const BackgroundSound = ({ url }: BackgroundSoundProps) => {
     const audio = new Audio(url);
     audio.loop = true;
     audioRef.current = audio;
-    setReady(false);
+    requestedAudioRef.current = null;
 
     const onReady = () => {
       if (audioRef.current !== audio) return;
 
-      setReady(true);
-      if (wantsPlayRef.current) {
+      if (wantsPlayRef.current && requestedAudioRef.current !== audio) {
         setPlaying(true);
         void play(audio);
       }
@@ -70,22 +70,18 @@ const BackgroundSound = ({ url }: BackgroundSoundProps) => {
     } else {
       wantsPlayRef.current = true;
       setPlaying(true);
-      if (isReady) void play(audio);
+      void play(audio);
     }
   };
 
   return (
-    <>
-      {(isReady || isPlaying) && (
-        <Button
-          onPress={handleTogglePress}
-          title={isPlaying ? '\uD83D\uDD0A' : '\uD83D\uDD07'}
-          accessibilityLabel={
-            isPlaying ? 'Pause background music' : 'Play background music'
-          }
-        />
-      )}
-    </>
+    <Button
+      onPress={handleTogglePress}
+      title={isPlaying ? '\uD83D\uDD0A' : '\uD83D\uDD07'}
+      accessibilityLabel={
+        isPlaying ? 'Pause background music' : 'Play background music'
+      }
+    />
   );
 };
 
