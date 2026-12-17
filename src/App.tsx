@@ -505,8 +505,9 @@ function App() {
     </View>
   );
   useEffect(() => {
-    submitInputRef.current && submitInputRef.current.focus();
-  }, [val1, val2]);
+    // Settings can generate a new problem; don't move focus out of the panel.
+    if (!showSettings) submitInputRef.current?.focus();
+  }, [showSettings, val1, val2]);
   useEffect(() => {
     if (won || practiceMode || gameScreen !== 'playing') return;
     dispatch({ type: TYPES.START_TIMER });

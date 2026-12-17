@@ -1228,3 +1228,23 @@ it('shows an ordered, localized range after two wrong negative-number answers', 
     random.mockRestore();
   }
 });
+
+it('keeps focus in settings when changing the operation during practice', () => {
+  localStorage.setItem(
+    'state',
+    JSON.stringify({ hasSeenTutorial: true, practiceMode: true }),
+  );
+  render(<App />);
+  fireEvent.click(screen.getByTestId('free-play-button'));
+  fireEvent.click(screen.getByLabelText('Show settings'));
+  const divide = screen.getByRole('radio', { name: '÷', exact: true });
+  divide.focus();
+  expect(divide).toHaveFocus();
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0.95);
+  try {
+    fireEvent.click(divide);
+  } finally {
+    random.mockRestore();
+  }
+  expect(divide).toHaveFocus();
+});
