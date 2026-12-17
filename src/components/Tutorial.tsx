@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import { Translations } from '../i18n';
 import heroImage from '../assets/images/hero.png';
@@ -68,6 +68,28 @@ export default function Tutorial({ onDismiss, t }: TutorialProps) {
   const slide = SLIDES[slideIndex];
   const isLast = slideIndex === SLIDES.length - 1;
 
+  const skipRef = useRef<React.ElementRef<typeof TouchableOpacity>>(null);
+  const nextRef = useRef<React.ElementRef<typeof TouchableOpacity>>(null);
+
+  useEffect(() => {
+    nextRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onDismiss();
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        if (document.activeElement === (nextRef.current as unknown)) {
+          skipRef.current?.focus();
+        } else {
+          nextRef.current?.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [onDismiss]);
+
   const skipLabel = t ? t.skip : 'Skip';
 
   const handleNext = () => {
@@ -81,6 +103,7 @@ export default function Tutorial({ onDismiss, t }: TutorialProps) {
   return (
     <View style={styles.overlay} testID="tutorial-overlay">
       <TouchableOpacity
+        ref={skipRef}
         style={styles.skipButton}
         onPress={onDismiss}
         accessibilityLabel={skipLabel}
@@ -117,6 +140,7 @@ export default function Tutorial({ onDismiss, t }: TutorialProps) {
         ))}
 
         <TouchableOpacity
+          ref={nextRef}
           style={[styles.nextButton, isLast && styles.startButton]}
           onPress={handleNext}
           accessibilityLabel={slide.buttonLabel}
