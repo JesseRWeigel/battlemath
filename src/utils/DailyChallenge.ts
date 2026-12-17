@@ -21,8 +21,12 @@ function dateSeed(d: Date): number {
   return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 }
 
+// Keep previously issued daily challenges stable, including in other time zones.
+const DIVISION_RULES_V2_START = 20270101;
+
 export function generateDailyProblems(date = new Date()): DailyProblem[] {
-  const rand = seededRandom(dateSeed(date));
+  const seed = dateSeed(date);
+  const rand = seededRandom(seed);
   const operations = ['addition', 'subtraction', 'multiplication', 'division'];
   const operators = ['+', '-', '*', '/'];
   const difficulties = ['easy', 'medium', 'hard'];
@@ -39,12 +43,30 @@ export function generateDailyProblems(date = new Date()): DailyProblem[] {
     const ranges = { easy: [1, 9], medium: [10, 99], hard: [100, 999] };
     const [min, max] = ranges[difficulty as keyof typeof ranges];
     let val1 = Math.floor(rand() * (max - min + 1)) + min;
-    let val2 = Math.floor(rand() * (max - min + 1)) + min;
+    const secondRoll = rand();
+    let val2 = Math.floor(secondRoll * (max - min + 1)) + min;
 
     // Ensure division is clean
     if (operator === '/') {
-      val2 = Math.max(val2, 2);
-      val1 = val2 * Math.floor(rand() * (max / val2)) || val2;
+      if (seed < DIVISION_RULES_V2_START) {
+        val2 = Math.max(val2, 2);
+        val1 = val2 * Math.floor(rand() * (max / val2)) || val2;
+      } else {
+        // Leave room for a quotient of at least two and keep the dividend
+        // in its difficulty band. Consume the same draws as the old rules.
+        const maxDivisor = Math.floor(max / 2);
+        val2 = Math.min(
+          maxDivisor,
+          2 + Math.floor(secondRoll * (maxDivisor - 1)),
+        );
+        const minQuotient = Math.max(2, Math.ceil(min / val2));
+        const maxQuotient = Math.floor(max / val2);
+        const quotient = Math.min(
+          maxQuotient,
+          minQuotient + Math.floor(rand() * (maxQuotient - minQuotient + 1)),
+        );
+        val1 = val2 * quotient;
+      }
     }
     // Ensure subtraction doesn't go negative (for whole number mode)
     if (operator === '-' && val2 > val1) {

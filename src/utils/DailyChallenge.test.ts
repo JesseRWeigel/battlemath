@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   generateDailyProblems,
   getTodayKey,
@@ -68,6 +69,33 @@ describe('generateDailyProblems', () => {
     for (const p of problems) {
       expect(p.val1 % p.val2).toBe(0);
     }
+  });
+
+  it('keeps all 2026 daily problem sets unchanged', () => {
+    const year = Array.from({ length: 365 }, (_, day) =>
+      generateDailyProblems(new Date(2026, 0, day + 1)),
+    );
+    expect(
+      createHash('sha256').update(JSON.stringify(year)).digest('hex'),
+    ).toBe('13d83013123ae0140044f5ca4ae0a6cc24f949421dc30e441070fff45b284d65');
+  });
+
+  it('generates meaningful whole-number division from January 2027', () => {
+    const counts = { easy: 0, medium: 0, hard: 0 };
+    const ranges = { easy: [1, 9], medium: [10, 99], hard: [100, 999] };
+    for (let day = 1; day <= 365; day++) {
+      for (const p of generateDailyProblems(new Date(2027, 0, day))) {
+        if (p.operator !== '/') continue;
+        const difficulty = p.difficulty as keyof typeof ranges;
+        const [min, max] = ranges[difficulty];
+        counts[difficulty]++;
+        expect(p.val1 % p.val2).toBe(0);
+        expect(p.val1 / p.val2).toBeGreaterThanOrEqual(2);
+        expect(p.val1).toBeGreaterThanOrEqual(min);
+        expect(p.val1).toBeLessThanOrEqual(max);
+      }
+    }
+    expect(Object.values(counts).every((count) => count > 0)).toBe(true);
   });
 
   it('subtraction problems do not go negative', () => {
