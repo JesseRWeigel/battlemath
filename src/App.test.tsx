@@ -1248,3 +1248,20 @@ it('keeps focus in settings when changing the operation during practice', () => 
   }
   expect(divide).toHaveFocus();
 });
+it('tutorialKeyboard focuses Help content and restores the opener on Escape', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  render(<App />);
+  const help = screen.getByRole('button', { name: 'Show tutorial' });
+  help.focus();
+  fireEvent.click(help);
+  const next = screen.getByTestId('tutorial-next');
+  expect(next).toHaveFocus();
+  fireEvent.keyDown(next, { key: 'Tab' });
+  const skip = screen.getByTestId('tutorial-skip');
+  expect(skip).toHaveFocus();
+  fireEvent.keyDown(skip, { key: 'Tab', shiftKey: true });
+  expect(next).toHaveFocus();
+  fireEvent.keyDown(next, { key: 'Escape' });
+  expect(screen.queryByTestId('tutorial-overlay')).not.toBeInTheDocument();
+  expect(help).toHaveFocus();
+});

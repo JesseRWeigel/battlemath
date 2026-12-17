@@ -225,6 +225,8 @@ function App() {
     { label: t.negative, value: 'negative' },
   ];
   const [streakLabel, setStreakLabel] = useState<string | null>(null);
+  const helpButtonRef = useRef<React.ElementRef<typeof TouchableOpacity>>(null);
+  const restoreHelpFocus = useRef(false);
   const [showSettings, setShowSettings] = useState(false);
   const [timeLeft, setTimeLeft] = useState(30);
   const [showPoints, setShowPoints] = useState(false);
@@ -388,6 +390,7 @@ function App() {
     dispatch({ type: TYPES.DISMISS_TUTORIAL });
   }, [dispatch]);
   const handleShowTutorial = useCallback(() => {
+    restoreHelpFocus.current = true;
     dispatch({ type: TYPES.SHOW_TUTORIAL });
   }, [dispatch]);
   const handleSelectLevel = useCallback(
@@ -415,7 +418,7 @@ function App() {
   const handleSubmit = useCallback(() => {
     dispatch({ type: TYPES.CHECK_ANSWER });
     setTimeout(() => {
-      if (submitInputRef.current) submitInputRef.current.focus();
+      if (!restoreHelpFocus.current) submitInputRef.current?.focus();
     }, 50);
   }, [dispatch]);
   const [canPersistState, setCanPersistState] = useState(false);
@@ -426,6 +429,7 @@ function App() {
     if (saved.status === 'ok') {
       dispatch({ type: TYPES.RESTORE_STATE, payload: saved.value });
     } else {
+      restoreHelpFocus.current = true;
       dispatch({ type: TYPES.SHOW_TUTORIAL });
     }
     // Do not replace a saved record we could not read with defaults.
@@ -506,8 +510,14 @@ function App() {
   );
   useEffect(() => {
     // Settings can generate a new problem; don't move focus out of the panel.
+    if (showTutorial) return;
+    if (restoreHelpFocus.current) {
+      restoreHelpFocus.current = false;
+      helpButtonRef.current?.focus();
+      return;
+    }
     if (!showSettings) submitInputRef.current?.focus();
-  }, [showSettings, val1, val2]);
+  }, [showSettings, showTutorial, val1, val2]);
   useEffect(() => {
     if (won || practiceMode || gameScreen !== 'playing') return;
     dispatch({ type: TYPES.START_TIMER });
@@ -651,6 +661,7 @@ function App() {
                 <Text style={styles.gearButtonText}>{'\u2699'}</Text>
               </TouchableOpacity>
               <TouchableOpacity
+                ref={helpButtonRef}
                 onPress={handleShowTutorial}
                 style={styles.helpButton}
                 accessibilityLabel="Show tutorial"
