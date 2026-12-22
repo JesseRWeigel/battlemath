@@ -237,12 +237,8 @@ function App() {
   const [newEnemyIndex, setNewEnemyIndex] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 600);
   let submitInputRef = useRef<TextInput>(null);
-  const variablesToLookFor: [number, number] = [
-    previousNumOfEnemies,
-    numOfEnemies,
-  ];
   const { msg, isErrorMessage } = useMsgAfterSubmit(
-    variablesToLookFor,
+    correctAttempts,
     isStoredState,
   );
   useEffect(() => {
@@ -255,16 +251,22 @@ function App() {
     battleSoundEnabled.current = soundEnabled;
   }, [soundEnabled]);
 
+  // A boss can take damage without removing its enemy sprite. Use the
+  // actual correct-answer count rather than the number of defeated enemies.
+  const previousCorrectAttempts = useRef(correctAttempts);
   // Changing the sound preference should not replay the last battle effect.
   useEffect(() => {
+    const answeredCorrectly = correctAttempts > previousCorrectAttempts.current;
+    previousCorrectAttempts.current = correctAttempts;
     if (isStoredState) return;
-    if (numOfEnemies < previousNumOfEnemies) {
+    if (answeredCorrectly) {
+      const defeatedEnemy = numOfEnemies < previousNumOfEnemies;
       if (battleSoundEnabled.current) {
         playCorrectSound();
-        playEnemyDefeatSound();
+        if (defeatedEnemy) playEnemyDefeatSound();
       }
       // Correct answer confetti
-      setDefeatingEnemy(true);
+      setDefeatingEnemy(defeatedEnemy);
       setHeroAnim('attack');
       confetti({
         particleCount: 80,
@@ -278,7 +280,7 @@ function App() {
       setNewEnemyIndex(numOfEnemies - 1);
       setTimeout(() => setNewEnemyIndex(null), 500);
     }
-  }, [numOfEnemies, previousNumOfEnemies, isStoredState]);
+  }, [correctAttempts, numOfEnemies, previousNumOfEnemies, isStoredState]);
 
   // A fast correct answer cancels the previous timer, so clear the
   // shake explicitly without interrupting a new attack animation.

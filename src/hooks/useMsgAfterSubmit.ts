@@ -1,27 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getRandomSuccessMessage } from '../utils';
 
-const submitMsgInitiaState = { isErrorMessage: false, msg: '' };
+const submitMsgInitialState = { isErrorMessage: false, msg: '' };
 
 export const useMsgAfterSubmit = (
-  variablesToLookFor: [number, number],
+  correctAttempts: number,
   isStoredState: boolean,
 ) => {
-  const [submitMsg, setSubmitMsg] = useState(submitMsgInitiaState);
-  const setMsg = (submitMessage: string, isErrorMessage = false) => {
-    setSubmitMsg({ msg: submitMessage, isErrorMessage });
-    setTimeout(() => setSubmitMsg(submitMsgInitiaState), 1500);
-  };
-
-  const [previousNumOfEnemies, numOfEnemies] = variablesToLookFor;
+  const [submitMsg, setSubmitMsg] = useState(submitMsgInitialState);
+  const previousCorrectAttempts = useRef(correctAttempts);
 
   useEffect(() => {
-    if (!isStoredState) {
-      if (previousNumOfEnemies - numOfEnemies > 0) {
-        setMsg(getRandomSuccessMessage());
-      }
+    const answeredCorrectly = correctAttempts > previousCorrectAttempts.current;
+    previousCorrectAttempts.current = correctAttempts;
+    if (isStoredState || !answeredCorrectly) {
+      setSubmitMsg(submitMsgInitialState);
+      return;
     }
-  }, variablesToLookFor);
+    setSubmitMsg({ msg: getRandomSuccessMessage(), isErrorMessage: false });
+    const timer = setTimeout(() => setSubmitMsg(submitMsgInitialState), 1500);
+    return () => clearTimeout(timer);
+  }, [correctAttempts, isStoredState]);
 
   return submitMsg;
 };

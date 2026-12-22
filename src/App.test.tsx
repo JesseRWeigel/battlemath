@@ -1265,3 +1265,82 @@ it('tutorialKeyboard focuses Help content and restores the opener on Escape', ()
   expect(screen.queryByTestId('tutorial-overlay')).not.toBeInTheDocument();
   expect(help).toHaveFocus();
 });
+
+it('rewards each correct boss answer without pretending each hit defeats the boss', () => {
+  const playCorrectSound = vi.spyOn(sounds, 'playCorrectSound');
+  const playEnemyDefeatSound = vi.spyOn(sounds, 'playEnemyDefeatSound');
+  vi.useFakeTimers();
+  try {
+    localStorage.setItem(
+      'state',
+      JSON.stringify({
+        hasSeenTutorial: true,
+        soundEnabled: true,
+        levelProgress: {
+          1: {
+            levelId: 1,
+            completed: true,
+            stars: 3,
+            bestScore: 50,
+            bestAccuracy: 100,
+          },
+          2: {
+            levelId: 2,
+            completed: true,
+            stars: 3,
+            bestScore: 50,
+            bestAccuracy: 100,
+          },
+        },
+      }),
+    );
+    vi.mocked(confetti).mockClear();
+    render(<App />);
+    fireEvent.click(screen.getByTestId('level-3'));
+    const submit = () => {
+      const val1 = Number(document.getElementById('val1')!.textContent);
+      const val2 = Number(document.getElementById('val2')!.textContent);
+      fireEvent.change(screen.getByLabelText('Enter your answer'), {
+        target: { value: String(val1 + val2) },
+      });
+      fireEvent.click(screen.getByTestId('submit'));
+    };
+    expect(screen.getByText('5 / 5')).toBeInTheDocument();
+    submit();
+    expect(screen.getByText('4 / 5')).toBeInTheDocument();
+    expect(playCorrectSound).toHaveBeenCalledTimes(1);
+    expect(playEnemyDefeatSound).not.toHaveBeenCalled();
+    expect(confetti).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('Hero').outerHTML).toContain('hero_attack');
+    expect(
+      screen.getByText(
+        /You got it!|Correct! Amazing!|That's right! Well done!|Perfect! Keep it up!|Nailed it! You're a math star!/,
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mute sound effects' }));
+    expect(playCorrectSound).toHaveBeenCalledTimes(1);
+    expect(confetti).toHaveBeenCalledTimes(1);
+    submit();
+    expect(screen.getByText('3 / 5')).toBeInTheDocument();
+    expect(playCorrectSound).toHaveBeenCalledTimes(1);
+    expect(confetti).toHaveBeenCalledTimes(2);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Unmute sound effects' }),
+    );
+    expect(confetti).toHaveBeenCalledTimes(2);
+    submit();
+    submit();
+    submit();
+    expect(playCorrectSound).toHaveBeenCalledTimes(4);
+    expect(playEnemyDefeatSound).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole('button', { name: 'Play again' }),
+    ).toBeInTheDocument();
+  } finally {
+    playCorrectSound.mockRestore();
+    playEnemyDefeatSound.mockRestore();
+    vi.useRealTimers();
+  }
+}, 30000);
