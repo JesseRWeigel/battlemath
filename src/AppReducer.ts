@@ -650,7 +650,9 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
           { ...state, difficulty: newDifficulty },
           // Daily challenges advance through a fixed list after three misses.
           // A skipped equation consumes its slot without awarding points.
-          { type: state.isDailyChallenge ? TYPES.REMOVE_ENEMY : TYPES.ADD_ENEMY },
+          {
+            type: state.isDailyChallenge ? TYPES.REMOVE_ENEMY : TYPES.ADD_ENEMY,
+          },
         );
         const stateWithProblem = reducer(stateWithEnemies, {
           type: TYPES.NEW_PROBLEM,
