@@ -648,7 +648,9 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
       if (newAttempts >= 3) {
         const stateWithEnemies = reducer(
           { ...state, difficulty: newDifficulty },
-          { type: TYPES.ADD_ENEMY },
+          // Daily challenges advance through a fixed list after three misses.
+          // A skipped equation consumes its slot without awarding points.
+          { type: state.isDailyChallenge ? TYPES.REMOVE_ENEMY : TYPES.ADD_ENEMY },
         );
         const stateWithProblem = reducer(stateWithEnemies, {
           type: TYPES.NEW_PROBLEM,
@@ -674,6 +676,14 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
           streak: 0,
           streakBonus: 0,
           totalAttempts: newTotalAttempts,
+          starsEarned: stateWithEnemies.won
+            ? calculateStars(
+                state.correctAttempts,
+                newTotalAttempts,
+                state.totalAnswerTime,
+                state.practiceMode,
+              )
+            : state.starsEarned,
         };
       }
 
@@ -979,8 +989,8 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
         operator: op,
         val1: first.val1,
         val2: first.val2,
-        numOfEnemies: 10,
-        previousNumOfEnemies: 10,
+        numOfEnemies: problems.length,
+        previousNumOfEnemies: problems.length,
         currentLevel: null,
         levelProgress: state.levelProgress,
         gameScreen: 'playing',

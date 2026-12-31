@@ -483,6 +483,34 @@ it('shows the missed equation and gives the next problem a fresh set of tries', 
   }
 });
 
+it('completes the daily challenge after exactly ten scheduled equations', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  const problems = generateDailyProblems();
+  const date = getTodayKey();
+  render(<App />);
+  fireEvent.click(screen.getByTestId('daily-challenge-button'));
+  const submit = (value: number) => {
+    fireEvent.change(screen.getByLabelText('Enter your answer'), {
+      target: { value: String(value) },
+    });
+    fireEvent.click(screen.getByTestId('submit'));
+  };
+  problems.forEach(({ val1, operator, val2 }, index) => {
+    expect(document.getElementById('val1')).toHaveTextContent(String(val1));
+    const actual = computeAnswer(val1, operator, val2);
+    if (index === 0 || index === problems.length - 1) {
+      for (let tryIndex = 0; tryIndex < 3; tryIndex++) submit(actual + 1);
+    } else {
+      submit(actual);
+    }
+  });
+  expect(screen.queryByLabelText('Enter your answer')).not.toBeInTheDocument();
+  expect(getDailyHistory()[date]).toMatchObject({
+    completed: true,
+    accuracy: Math.round((8 / 14) * 100),
+  });
+});
+
 it('clears the wrong-answer shake when the player immediately corrects it', () => {
   vi.useFakeTimers();
   try {
