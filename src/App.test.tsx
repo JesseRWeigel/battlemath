@@ -1436,9 +1436,8 @@ it('does not reopen the dismissed tutorial after replaying a free battle', () =>
     fireEvent.click(screen.getByTestId('submit'));
   }
   fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
-  expect(JSON.parse(localStorage.getItem('state')!).hasSeenTutorial).toBe(
-    true,
-  );
+  const saved = JSON.parse(localStorage.getItem('state')!);
+  expect(saved.hasSeenTutorial).toBe(true);
   unmount();
   render(<App />);
   expect(screen.queryByTestId('tutorial-overlay')).not.toBeInTheDocument();
