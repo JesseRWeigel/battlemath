@@ -491,6 +491,9 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
     }
 
     case TYPES.CHECK_ANSWER: {
+      // Ignore queued submissions after victory, before the UI updates.
+      if (state.won) return state;
+
       const answer = parseFloat(state.answer ?? '');
       // Drafts such as "-", ".", and an empty field aren't attempts.
       if (!Number.isFinite(answer)) return state;

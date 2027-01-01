@@ -1572,6 +1572,8 @@ describe('Boss battles', () => {
     expect(result.bossHP).toBe(0);
     expect(result.numOfEnemies).toBe(0);
     expect(result.won).toBe(true);
+    // The winning answer is still present until the UI renders victory.
+    expect(reducer(result, { type: TYPES.CHECK_ANSWER })).toBe(result);
     vi.restoreAllMocks();
   });
 
