@@ -509,8 +509,12 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
 
       let newDifficulty = state.difficulty;
       let adaptiveMessage: string | null = null;
-      // Don't auto-adjust difficulty during structured levels
-      if (state.adaptiveDifficulty && !state.currentLevel) {
+      // Only free play adapts difficulty; daily and structured equations are fixed.
+      if (
+        state.adaptiveDifficulty &&
+        !state.currentLevel &&
+        !state.isDailyChallenge
+      ) {
         const suggested = getAdaptiveDifficulty(
           state.difficulty,
           newRecentResults,
@@ -635,7 +639,6 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
           hintLevel: 0,
           missedEquation: null,
           recentResults: newRecentResults,
-          difficulty: newDifficulty,
           adaptiveMessage,
           streak: newStreak,
           maxStreak: newMaxStreak,
@@ -677,7 +680,6 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
             answer: expected,
           },
           recentResults: newRecentResults,
-          difficulty: newDifficulty,
           adaptiveMessage,
           streak: 0,
           streakBonus: 0,

@@ -1631,6 +1631,55 @@ it('keeps sound and contrast preferences when restarting a battle', () => {
 });
 
 describe('daily challenge settings', () => {
+  it('keeps scheduled difficulty and avoids adaptive messages on correct and skipped equations', () => {
+    const problems = [
+      { val1: 2, val2: 3, operator: '+', mode: 'addition', difficulty: 'easy' },
+      { val1: 4, val2: 5, operator: '+', mode: 'addition', difficulty: 'easy' },
+      { val1: 6, val2: 7, operator: '+', mode: 'addition', difficulty: 'easy' },
+      {
+        val1: 400,
+        val2: 200,
+        operator: '-',
+        mode: 'subtraction',
+        difficulty: 'hard',
+      },
+      {
+        val1: 20,
+        val2: 10,
+        operator: '+',
+        mode: 'addition',
+        difficulty: 'medium',
+      },
+    ];
+    let state = reducer(initialState, {
+      type: TYPES.START_DAILY_CHALLENGE,
+      payload: { problems, date: '2027-01-01' },
+    });
+    const submit = (answer: string) => {
+      state = reducer(
+        reducer(state, { type: TYPES.SET_ANSWER, payload: answer }),
+        { type: TYPES.CHECK_ANSWER },
+      );
+    };
+
+    ['5', '9', '13'].forEach(submit);
+    expect(state.dailyProblemIndex).toBe(3);
+    expect(state.val1).toBe(400);
+    expect(state.mode).toBe('subtraction');
+    expect(state.difficulty).toBe('hard');
+    expect(state.adaptiveMessage).toBeNull();
+
+    ['0', '0', '0'].forEach(submit);
+    expect(state.dailyProblemIndex).toBe(4);
+    expect(state.val1).toBe(20);
+    expect(state.mode).toBe('addition');
+    expect(state.difficulty).toBe('medium');
+    expect(state.adaptiveMessage).toBeNull();
+    expect(state.numOfEnemies).toBe(1);
+    expect(state.correctAttempts).toBe(3);
+    expect(state.totalAttempts).toBe(6);
+  });
+
   it.each([
     { type: TYPES.SET_MODE, payload: 'division' },
     { type: TYPES.SET_DIFFICULTY, payload: 'hard' },
