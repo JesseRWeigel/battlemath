@@ -1372,3 +1372,53 @@ it('rewards each correct boss answer without pretending each hit defeats the bos
     vi.useRealTimers();
   }
 }, 30000);
+
+it('protects a structured boss level from changing operations or difficulty', () => {
+  localStorage.setItem(
+    'state',
+    JSON.stringify({
+      hasSeenTutorial: true,
+      levelProgress: {
+        2: {
+          levelId: 2,
+          completed: true,
+          stars: 1,
+          bestScore: 10,
+          bestAccuracy: 100,
+        },
+      },
+    }),
+  );
+  render(<App />);
+  fireEvent.click(screen.getByTestId('level-3'));
+  expect(screen.getByText('5 / 5')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Show settings' }));
+  expect(
+    screen.queryByRole('radiogroup', { name: 'Select math operation' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('radiogroup', { name: 'Select difficulty level' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('radiogroup', { name: 'Select number mode' }),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByText('Choose', { exact: true }));
+  for (let i = 0; i < 5; i++) {
+    const left = Number(document.getElementById('val1')!.textContent);
+    const right = Number(document.getElementById('val2')!.textContent);
+    expect(document.getElementById('operator')).toHaveTextContent('+');
+    expect(left).toBeGreaterThanOrEqual(100);
+    expect(right).toBeGreaterThanOrEqual(100);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Answer ' + (left + right) }),
+    );
+  }
+  expect(
+    screen.getByRole('button', { name: 'Play again' }),
+  ).toBeInTheDocument();
+  const saved = JSON.parse(localStorage.getItem('state')!);
+  expect(saved.levelProgress[3]).toMatchObject({
+    completed: true,
+    bestAccuracy: 100,
+  });
+});

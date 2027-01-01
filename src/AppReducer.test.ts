@@ -1644,3 +1644,18 @@ describe('daily challenge settings', () => {
     },
   );
 });
+
+describe('structured level settings', () => {
+  it.each([
+    { type: TYPES.SET_MODE, payload: 'division' },
+    { type: TYPES.SET_DIFFICULTY, payload: 'easy' },
+  ] as const)('keeps the selected level immutable through $type', (action) => {
+    const state = reducer(makeState(), {
+      type: TYPES.SELECT_LEVEL,
+      payload: LEVELS[2],
+    });
+    expect(reducer(state, action)).toBe(state);
+    expect(state.mode).toBe('addition');
+    expect(state.difficulty).toBe('hard');
+  });
+});
