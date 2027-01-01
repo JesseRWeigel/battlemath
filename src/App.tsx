@@ -790,30 +790,34 @@ function App() {
           {showSettings && (
             <View style={[styles.cardPanel, styles.settingsPanel]}>
               <View style={styles.pickerContainer}>
+                {gameScreen !== 'levelSelect' &&
+                  !isDailyChallenge &&
+                  !currentLevel && (
+                    <>
+                      <SegmentedButtonGroup
+                        options={OPERATIONS}
+                        selectedValue={mode}
+                        onSelect={handleModePicker}
+                        accessibilityLabel="Select math operation"
+                        testID="operation-selector"
+                      />
+                      <SegmentedButtonGroup
+                        options={DIFFICULTIES}
+                        selectedValue={difficulty}
+                        onSelect={handleDifficultyPicker}
+                        accessibilityLabel="Select difficulty level"
+                        testID="difficulty-selector"
+                      />
+                    </>
+                  )}
                 {gameScreen !== 'levelSelect' && !isDailyChallenge && (
-                  <>
-                    <SegmentedButtonGroup
-                      options={OPERATIONS}
-                      selectedValue={mode}
-                      onSelect={handleModePicker}
-                      accessibilityLabel="Select math operation"
-                      testID="operation-selector"
-                    />
-                    <SegmentedButtonGroup
-                      options={DIFFICULTIES}
-                      selectedValue={difficulty}
-                      onSelect={handleDifficultyPicker}
-                      accessibilityLabel="Select difficulty level"
-                      testID="difficulty-selector"
-                    />
-                    <SegmentedButtonGroup
-                      options={MODE_TYPES}
-                      selectedValue={modeType}
-                      onSelect={handleModeType}
-                      accessibilityLabel="Select number mode"
-                      testID="modeType-selector"
-                    />
-                  </>
+                  <SegmentedButtonGroup
+                    options={MODE_TYPES}
+                    selectedValue={modeType}
+                    onSelect={handleModeType}
+                    accessibilityLabel="Select number mode"
+                    testID="modeType-selector"
+                  />
                 )}
                 <SegmentedButtonGroup
                   options={[
