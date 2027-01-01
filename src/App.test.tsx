@@ -1422,3 +1422,23 @@ it('protects a structured boss level from changing operations or difficulty', ()
     bestAccuracy: 100,
   });
 });
+
+it('does not reopen the dismissed tutorial after replaying a free battle', () => {
+  localStorage.setItem('state', JSON.stringify({ hasSeenTutorial: true }));
+  const { unmount } = render(<App />);
+  fireEvent.click(screen.getByTestId('free-play-button'));
+  for (let i = 0; i < 3; i++) {
+    const left = Number(document.getElementById('val1')!.textContent);
+    const right = Number(document.getElementById('val2')!.textContent);
+    fireEvent.change(screen.getByLabelText('Enter your answer'), {
+      target: { value: String(left + right) },
+    });
+    fireEvent.click(screen.getByTestId('submit'));
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Play again' }));
+  const saved = JSON.parse(localStorage.getItem('state')!);
+  expect(saved.hasSeenTutorial).toBe(true);
+  unmount();
+  render(<App />);
+  expect(screen.queryByTestId('tutorial-overlay')).not.toBeInTheDocument();
+});

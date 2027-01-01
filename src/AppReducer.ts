@@ -442,6 +442,7 @@ export const reducer: Reducer<AppState, ActionType> = (state, action) => {
         locale: state.locale,
         soundEnabled: state.soundEnabled,
         highContrast: state.highContrast,
+        hasSeenTutorial: state.hasSeenTutorial,
         gameScreen: 'playing',
         numOfEnemies: state.currentLevel
           ? state.currentLevel.isBoss

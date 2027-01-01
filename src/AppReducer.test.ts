@@ -1659,3 +1659,16 @@ describe('structured level settings', () => {
     expect(state.difficulty).toBe('hard');
   });
 });
+
+it('preserves tutorial dismissal when restarting and subsequently restoring', () => {
+  const restarted = reducer(
+    { ...initialState, hasSeenTutorial: true, gameScreen: 'playing' },
+    { type: TYPES.RESTART },
+  );
+  expect(restarted.hasSeenTutorial).toBe(true);
+  const restored = reducer(initialState, {
+    type: TYPES.RESTORE_STATE,
+    payload: { hasSeenTutorial: restarted.hasSeenTutorial },
+  });
+  expect(restored.showTutorial).toBe(false);
+});
