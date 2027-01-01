@@ -1360,7 +1360,18 @@ it('rewards each correct boss answer without pretending each hit defeats the bos
     expect(confetti).toHaveBeenCalledTimes(2);
     submit();
     submit();
-    submit();
+    // Queue two presses for the final answer before React commits victory.
+    const val1 = Number(document.getElementById('val1')!.textContent);
+    const val2 = Number(document.getElementById('val2')!.textContent);
+    fireEvent.change(screen.getByLabelText('Enter your answer'), {
+      target: { value: String(val1 + val2) },
+    });
+    const finalSubmit = screen.getByTestId('submit');
+    act(() => {
+      fireEvent.click(finalSubmit);
+      fireEvent.click(finalSubmit);
+    });
+    expect(screen.getByTestId('score')).toHaveTextContent('Score: 157');
     expect(playCorrectSound).toHaveBeenCalledTimes(4);
     expect(playEnemyDefeatSound).toHaveBeenCalledTimes(1);
     expect(
