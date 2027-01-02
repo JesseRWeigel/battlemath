@@ -9,7 +9,7 @@ export function randomNumberGenerator(
   modeType: string,
 ): number {
   if (modeType.includes('decimal'))
-    return Number.parseFloat((Math.random() * (max - min)).toFixed(2));
+    return Number.parseFloat((Math.random() * (max - min) + min).toFixed(2));
   else return Math.floor(Math.random() * (max - min)) + min;
 }
 

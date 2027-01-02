@@ -69,8 +69,8 @@ describe('randomNumberGenerator', () => {
   it('generates decimal numbers within range', () => {
     for (let i = 0; i < 50; i++) {
       const result = randomNumberGenerator(1, 9, 'decimal');
-      expect(result).toBeGreaterThanOrEqual(0);
-      expect(result).toBeLessThan(9);
+      expect(result).toBeGreaterThanOrEqual(1);
+      expect(result).toBeLessThanOrEqual(9);
       // Should have at most 2 decimal places
       const decimalPlaces = (result.toString().split('.')[1] || '').length;
       expect(decimalPlaces).toBeLessThanOrEqual(2);
@@ -92,6 +92,53 @@ describe('randomNumberGenerator', () => {
       expect(result).toBeLessThanOrEqual(999);
     }
   });
+});
+
+describe('decimal difficulty ranges', () => {
+  it.each([
+    ['easy', 1, 9],
+    ['medium', 10, 99],
+    ['hard', 100, 999],
+  ] as const)(
+    'keeps %s operands within their difficulty range',
+    (difficulty, min, max) => {
+      const random = vi.spyOn(Math, 'random');
+      try {
+        for (const modeType of ['decimal', 'decimals'] as const) {
+          for (const mode of [
+            'addition',
+            'subtraction',
+            'multiplication',
+            'division',
+          ] as const) {
+            for (const draw of [0, 0.01, 0.25, 0.99]) {
+              random.mockReturnValue(draw);
+              const start = makeState({ difficulty, mode, modeType });
+              const state = reducer(start, {
+                type: TYPES.SET_MODE,
+                payload: mode,
+              });
+              expect(state.val1).toBeGreaterThanOrEqual(min);
+              expect(state.val1).toBeLessThanOrEqual(max);
+              expect(state.val2).toBeGreaterThanOrEqual(min);
+              expect(state.val2).toBeLessThanOrEqual(max);
+              if (mode === 'subtraction') {
+                expect(state.val2).toBeLessThanOrEqual(state.val1);
+              }
+              const answer = computeAnswer(
+                state.val1,
+                state.operator,
+                state.val2,
+              );
+              expect(Number.isFinite(answer)).toBe(true);
+            }
+          }
+        }
+      } finally {
+        random.mockRestore();
+      }
+    },
+  );
 });
 
 describe('getAdaptiveDifficulty', () => {
